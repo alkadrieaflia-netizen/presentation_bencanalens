@@ -374,124 +374,78 @@
      --------------------------------------------------------- */
   function renderHistoricalChart() {
     var el = $('#chart-historical');
-    if (!el || !el.clientWidth) return;
-    var W = el.clientWidth || 800, H = el.clientHeight || 305;
-    var padL = 60, padR = 30, padT = 30, padB = 40;
+    if (!el || !el.clientWidth || !el.clientHeight) return;
+    var data = ANNUAL.filter(function (a) { return a.y >= 2020; });
+    el.innerHTML = '';
+    var W = el.clientWidth, H = el.clientHeight, padL = 44, padR = 14, padT = 26, padB = 26;
     var iw = W - padL - padR, ih = H - padT - padB;
-    var labels = ANNUAL.map(function (a) { return String(a.y); });
-    var totalData = ANNUAL.map(function (a) { return a.total; });
-    var hydroData = ANNUAL.map(function (a) { return a.hydro; });
-    var maxVal = Math.max(...totalData, ...hydroData) * 1.1;
-    var minVal = 0;
-
+    var min = 3200, max = 5600;
+    var x = function (i) { return padL + (iw / (data.length - 1)) * i; };
+    var y = function (v) { return padT + ih - ((v - min) / (max - min)) * ih; };
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, class: 'absolute inset-0' });
 
-    // Grid lines & y-labels
-    var ticks = 5;
-    for (var t = 0; t <= ticks; t++) {
-      var val = minVal + ((maxVal - minVal) * t) / ticks;
-      var yy = padT + ih - ((val - minVal) / (maxVal - minVal)) * ih;
-      svg.appendChild(svgEl('line', { x1: padL, y1: yy, x2: W - padR, y2: yy, stroke: '#314A5A', 'stroke-opacity': t === 0 ? 0.9 : 0.45, 'stroke-width': 1 }));
-      var lb = svgEl('text', { x: padL - 10, y: yy + 4, 'text-anchor': 'end', fill: '#94A3B8', 'font-family': 'IBM Plex Mono', 'font-size': 12 });
-      lb.textContent = fmt(val, 0);
-      svg.appendChild(lb);
-    }
-
-    // X-axis labels (tahun) - dirotasi supaya tidak menumpuk
-    labels.forEach(function (l, i) {
-      var tx = padL + (iw / (labels.length - 1)) * i;
-      var ty = H - padB + 18;
-      var sx = svgEl('text', { x: tx, y: ty, 'text-anchor': 'middle', fill: '#69D9D1', 'font-family': 'IBM Plex Mono', 'font-size': 11, 'transform': 'rotate(-45 ' + tx + ' ' + ty + ')' });
-      sx.textContent = l;
-      svg.appendChild(sx);
+    [3200, 4000, 4800, 5600].forEach(function (v) {
+      var gy = y(v);
+      svg.appendChild(svgEl('line', { x1: padL, y1: gy, x2: W - padR, y2: gy, stroke: '#28434E', 'stroke-width': 1, 'stroke-opacity': v === 3200 ? 0.9 : 0.5 }));
+      var tx = svgEl('text', { x: padL - 7, y: gy + 3.5, 'text-anchor': 'end', fill: '#9AB6C3', 'font-family': 'IBM Plex Mono', 'font-size': 9.5 });
+      tx.textContent = fmt(v, 0);
+      svg.appendChild(tx);
     });
 
-    // Series: Total (orange/amber)
-    var totalPath = totalData.map(function (v, i) {
-      var x = padL + (i * iw) / (labels.length - 1);
-      var y = padT + ih - ((v - minVal) / (maxVal - minVal)) * ih;
-      return 'L' + x.toFixed(1) + ',' + y.toFixed(1);
-    }).join(' ');
-    var totalArea = svgEl('path', { d: 'M' + padL + ',' + (padT + ih) + totalPath + ' L' + padL + ',' + padT + ' Z', fill: '#ECA653', 'fill-opacity': 0.12 });
-    svg.appendChild(totalArea);
-    var totalLine = svgEl('path', { d: 'M' + padL + ',' + padT + totalPath, fill: 'none', stroke: '#ECA653', 'stroke-width': 3, 'stroke-linecap': 'round' });
-    svg.appendChild(totalLine);
+    var areaD = 'M' + x(0) + ',' + (padT + ih) + data.map(function (d, i) { return ' L' + x(i) + ',' + y(d.total); }).join('') + ' L' + x(data.length - 1) + ',' + (padT + ih) + ' Z';
+    svg.appendChild(svgEl('path', { d: areaD, fill: '#F3B252', 'fill-opacity': 0.08 }));
 
-    // Series: Hidrometeorologi (teal)
-    var hydroData = ANNUAL.map(function (a) { return a.hydro; });
-    var hydroPath = hydroData.map(function (v, i) {
-      var x = padL + (i * iw) / (labels.length - 1);
-      var y = padT + ih - ((v - minVal) / (maxVal - minVal)) * ih;
-      return 'L' + x.toFixed(1) + ',' + y.toFixed(1);
-    }).join(' ');
-    var hydroArea = svgEl('path', { d: 'M' + padL + ',' + (padT + ih) + hydroPath + ' L' + padL + ',' + padT + ' Z', fill: '#16B8AA', 'fill-opacity': 0.12 });
-    svg.appendChild(hydroArea);
-    var hydroLine = svgEl('path', { d: 'M' + padL + ',' + padT + hydroPath, fill: 'none', stroke: '#16B8AA', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '8 7' });
-    svg.appendChild(hydroLine);
+    function seriesPath(key) {
+      return data.map(function (d, i) { return (i === 0 ? 'M' : ' L') + x(i) + ',' + y(d[key]); }).join('');
+    }
+    var totalPath = svgEl('path', { d: seriesPath('total'), fill: 'none', stroke: '#F3B252', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    var hydroPath = svgEl('path', { d: seriesPath('hydro'), fill: 'none', stroke: '#23AFA8', 'stroke-width': 2, 'stroke-dasharray': '7 6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    svg.appendChild(totalPath);
+    svg.appendChild(hydroPath);
 
-    // Hover tip
+    data.forEach(function (d, i) {
+      var cx = x(i), ty = y(d.total), hy = y(d.hydro);
+      svg.appendChild(svgEl('circle', { cx: cx, cy: ty, r: 3.4, fill: '#08151D', stroke: '#F3B252', 'stroke-width': 2 }));
+      svg.appendChild(svgEl('rect', { x: cx - 2.4, y: hy - 2.4, width: 4.8, height: 4.8, fill: '#08151D', stroke: '#23AFA8', 'stroke-width': 1.8, transform: 'rotate(45 ' + cx + ' ' + hy + ')' }));
+      var tl = svgEl('text', { x: cx, y: ty - 8, 'text-anchor': 'middle', fill: '#F3B252', 'font-family': 'IBM Plex Mono', 'font-size': 10 });
+      tl.textContent = fmt(d.total, 0);
+      svg.appendChild(tl);
+      var hl = svgEl('text', { x: cx, y: hy + 15, 'text-anchor': 'middle', fill: '#52CFC5', 'font-family': 'IBM Plex Mono', 'font-size': 10 });
+      hl.textContent = fmt(d.hydro, 0);
+      svg.appendChild(hl);
+      var yr = svgEl('text', { x: cx, y: H - 6, 'text-anchor': 'middle', fill: '#9AB6C3', 'font-family': 'IBM Plex Mono', 'font-size': 10.5 });
+      yr.textContent = d.y;
+      svg.appendChild(yr);
+    });
+
     var tip = document.createElement('div');
     tip.className = 'chart-tip';
-    tip.style.position = 'absolute';
-    tip.style.zIndex = 90;
-    tip.style.pointerEvents = 'none';
-    tip.style.opacity = 0;
-    tip.style.background = 'rgba(8, 21, 29, 0.96)';
-    tip.style.border = '1px solid #314A5A';
-    tip.style.borderRadius = '6px';
-    tip.style.padding = '10px 14px';
-    tip.style.minWidth = '150px';
-    tip.style.fontFamily = 'IBM Plex Mono, monospace';
-    tip.style.fontSize = '13px';
-    tip.style.color = '#F2F4EF';
-    tip.style.boxShadow = '0 18px 40px rgba(0,0,0,.55)';
-    tip.style.transition = 'opacity .16s ease';
-    document.body.appendChild(tip);
-
-    var overlay = svgEl('rect', { x: padL, y: padT, width: iw, height: ih, fill: 'transparent' });
-    overlay.style.cursor = 'crosshair';
-    overlay.addEventListener('mousemove', function (ev) {
-      var rect = svg.getBoundingClientRect();
-      var mx = (ev.clientX - rect.left) * (W / rect.width);
-      var idx = Math.round(((mx - padL) / iw) * (labels.length - 1));
-      idx = Math.max(0, Math.min(labels.length - 1, idx));
-      var hx = padL + (idx * iw) / (labels.length - 1);
-      tip.style.left = (hx + 18) + 'px';
-      tip.style.top = Math.max(8, padT + 6) + 'px';
-      var html = '<div style="color:#69D9D1;letter-spacing:.08em;margin-bottom:4px">' + labels[idx] + '</div>';
-      html += '<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#ECA653">Total</span><b>' + fmt(totalData[idx], 0) + '</b></div>';
-      html += '<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#16B8AA">Hidro</span><b>' + fmt(hydroData[idx], 0) + '</b></div>';
-      tip.innerHTML = html;
-      tip.classList.add('on');
+    el.appendChild(tip);
+    var step = iw / (data.length - 1);
+    data.forEach(function (d, i) {
+      var hit = svgEl('rect', { x: x(i) - step / 2, y: padT, width: step, height: ih, fill: 'transparent' });
+      hit.addEventListener('mousemove', function (ev) {
+        var br = el.getBoundingClientRect();
+        tip.innerHTML = '<b>' + d.y + '</b><br>Seluruh: <strong style="color:#F3B252">' + fmt(d.total, 0) + '</strong><br>Hidrometeorologi: <strong style="color:#52CFC5">' + fmt(d.hydro, 0) + '</strong><br>Selisih: <strong>' + fmt(d.total - d.hydro, 0) + '</strong>';
+        tip.style.left = Math.min(Math.max(ev.clientX - br.left + 14, 4), W - 190) + 'px';
+        tip.style.top = '10px';
+        tip.classList.add('on');
+      });
+      hit.addEventListener('mouseleave', function () { tip.classList.remove('on'); });
+      svg.appendChild(hit);
     });
-    overlay.addEventListener('mouseleave', function () {
-      tip.classList.remove('on');
-    });
-    svg.appendChild(overlay);
 
     el.appendChild(svg);
-
-    // Animate paths
     if (!reducedMotion && typeof gsap !== 'undefined') {
-      gsap.from(totalLine, { opacity: 0, duration: 1.2, ease: 'power2.out' });
-      gsap.from(hydroLine, { opacity: 0, duration: 1.2, ease: 'power2.out', delay: 0.1 });
+      gsap.from([totalPath, hydroPath], { opacity: 0, duration: 0.9, ease: 'power2.out' });
     }
-
-    // Redraw on resize
-    window.addEventListener('resize', function () {
-      renderHistoricalChart();
-    });
-
-    return { redraw: renderHistoricalChart };
   }
 
-  /* ---------------------------------------------------------
-     7. SLIDE META + KONTEN DINAMIS
-     --------------------------------------------------------- */
-  var SLIDES = [
+  /* --- Slide meta + konten dinamis --- */
+  var BASE_SLIDES = [
     { id: 'scene-cover', label: 'SAMPUL UTAMA', title: 'BencanaLens Indonesia', sub: 'Cover sinematik' },
-    { id: 'scene-02', label: 'LATAR BELAKANG', title: 'Latar Belakang Riset', sub: 'Mengapa data bencana sulit dianalisis' },
-    { id: 'scene-03', label: 'ARAH PENELITIAN', title: 'Tujuan, Manfaat & Batasan', sub: '5 tujuan dan 7 batasan penelitian' },
+    { id: 'scene-02', label: 'PENDAHULUAN', title: 'Latar Belakang', sub: 'Dinamika kejadian dan dampak bencana' },
+    { id: 'scene-03', label: 'KESENJANGAN', title: 'Kesenjangan & Urgensi Penelitian', sub: 'Tantangan pemanfaatan data kebencanaan' },
     { id: 'scene-04', label: 'METODE', title: 'Metode Penelitian', sub: 'Pipeline 8 tahap' },
     { id: 'scene-05', label: 'AUDIT DATA', title: 'Audit & Rekonsiliasi', sub: '57 sumber, granularitas dijaga' },
     { id: 'scene-06', label: 'EDA TEMPORAL', title: 'EDA Temporal', sub: 'Fluktuasi 2010–2025' },
@@ -503,6 +457,361 @@
     { id: 'scene-12', label: 'PENUTUP', title: 'Kesimpulan & Saran', sub: 'Sintesis temuan' },
     { id: 'scene-13', label: 'TERIMA KASIH', title: 'Terima Kasih', sub: 'Sesi diskusi' }
   ];
+
+  /* Slide 08–40: konten berbasis inventaris yang tersedia di proyek.
+     Konten disarikan dari proposal dan 13 notebook yang disediakan; setiap detail
+     yang tidak dapat ditelusuri diberi status eksplisit, bukan diisi data perkiraan. */
+  var COLAB_LINKS = Array.from({ length: 13 }, function (_, i) { return { label: 'Notebook ' + String(i + 1).padStart(2, '0'), url: '' }; });
+  var NOTEBOOK_PROOF = {
+    '01': { code: "inv=[]; dictionary=[]\nfor r in S.itertuples():\n    d=read_source(r)\n    inv.append(dict(role=r.role, rows=len(d), columns=len(d.columns)))", proof: 'Membangun inventaris berkas dan kamus kolom dari sumber yang dibaca.' },
+    '02': { code: "with fitz.open(RAW/r.filename) as d:\n    t=' '.join(d[r.narrative_page-1].get_text().split())\nassert len(monthly)==34\nassert not monthly.duplicated(['year','month']).any()", proof: 'Ekstraksi PDF memakai PyMuPDF; kandidat bulanan dikontrol agar 34 observasi dan tidak duplikat per tahun-bulan.' },
+    '03': { code: "v=pd.to_numeric(d[c], errors='coerce')\nrows.append(dict(role=r.role, column=c,\n    rows=len(d), missing=int(d[c].isna().sum())))", proof: 'Audit menguji keterbacaan numerik dan nilai hilang per kolom.' },
+    '04': { code: "d=d.rename(columns=lambda x: re.sub(r'^(20\\d{2})\\.0$', r'\\1', str(x)))\nd[col]=old.map(cat if field=='type_col' else norm).replace('', np.nan)", proof: 'Kolom tahun dan label kategori/wilayah dinormalisasi secara terkontrol.' },
+    '05': { code: "a=load('events_type_2010_2024_clean.csv')\nb=load('events_impact_type_2025_clean.csv')\nnational=pd.concat([a[['year','type','value']], b], ignore_index=True)", proof: 'Tabel analitik dibentuk melalui penggabungan tabel yang kompatibel pada dimensi tahun-jenis.' },
+    '06': { code: "from shapely import make_valid\ncounts=Counter(str(f['properties'].get(code)) for f in data['features'])\nsubprocess.run([sys.executable, str(ROOT/'audit/Validasi_Lanjutan/run.py')], check=True)", proof: 'Geometri dan kode administratif diperiksa melalui pipeline validasi terpisah.' },
+    '07': { code: "SELECT year, SUM(value) AS events,\nSUM(CASE WHEN type IN (...) THEN value ELSE 0 END) AS hydro_events\nFROM national_type GROUP BY year ORDER BY year", proof: 'SQL membentuk ringkasan tahunan dari satu tabel fakta dengan grain yang jelas.' },
+    '08': { code: "annual=load('annual_summary_2010_2025.csv', OUT)\nannual['yoy_pct']=annual.events.pct_change()*100\nsave(annual, 'annual_eda.csv')", proof: 'EDA menghitung perubahan antar-tahun dan menyimpan artefak analitik.' },
+    '09': { code: "a=load('annual_summary_2010_2025.csv', OUT)[['year','hydro_events']].sort_values('year')\nassert a.year.tolist()==list(range(2010,2026))\na['t']=a.year-2010", proof: 'Deret target dipastikan lengkap 2010–2025 sebelum dipisah menjadi development dan holdout.' },
+    '10': { code: "m=LinearRegression().fit((train.year.to_numpy()-2010).reshape(-1,1), train.hydro_events)\nreturn {'Naive Forecast': train.hydro_events.iloc[-1],\n        'SMA(3)': train.hydro_events.tail(3).mean(),\n        'Regresi Linear Tren': m.predict([[year-2010]])[0]}", proof: 'Tiga kandidat dihitung dari jendela pelatihan kronologis yang sama.' },
+    '11': { code: "a=load('hydrometeorological_timeseries.csv', WORK)\n# model terpilih direfit memakai observasi hingga 2025\nforecast_2026 = forecasts(a, 2026)", proof: 'Proyeksi 2026 dibentuk setelah pemilihan model dan refit historis penuh.' },
+    '12': { code: "if not (RAW/'Data Bencana (1)(1).xlsx').is_file():\n    ... status='DATA_BELUM_TERSEDIA'\n    ... unique_events_verified=False", proof: 'Notebook secara eksplisit menolak membuat angka aktual ketika berkas 2026 tidak tersedia.' },
+    '13': { code: "checks=[('historical_years', len(a), 16),\n        ('total_events', a.events.sum(), 50242),\n        ('hydro_events', a.hydro_events.sum(), 49765)]", proof: 'Kontrol numerik memeriksa tahun historis, total kejadian, dan total hidrometeorologi sebelum ekspor.' }
+  };
+  /* Cuplikan verbatim dari berkas .ipynb (baris dipilih tanpa mengubah isi). */
+  var NOTEBOOK_PROOF_EXACT = {
+    '01': { code: "d=read_source(r); p=RAW/r.filename; h=sha(p)\n    inv.append(dict(role=r.role,filename=r.filename,url=r.url,download_date=r.download_date,rows=len(d),columns=len(d.columns),sha256=h,hash_status='match' if r.sha256==h else 'mismatch' if r.sha256 else 'not_provided'))\n    for c in d: dictionary.append(dict(role=r.role,column=c,dtype=str(d[c].dtype),missing=int(d[c].isna().sum()),example=str(d[c].dropna().iloc[0]) if d[c].notna().any() else ''))\nsave(pd.DataFrame(inv),'source_inventory.csv'); save(pd.DataFrame(dictionary),'data_dictionary.csv')\nassert not any(x['hash_status']=='mismatch' for x in inv), 'Checksum berbeda; periksa versi sumber.'", proof: 'Setiap berkas dicatat: peran, nama file, baris×kolom, SHA-256 dan status hash. Sel terakhir menginventaris semua berkas termasuk PDF/GeoJSON dan menegaskan total 57 berkas.' },
+    '02': { code: "monthly=pd.read_csv(ROOT/'audit/Audit_Lanjutan/monthly_candidates_v2.csv')\nassert len(monthly)==34 and not monthly.duplicated(['year','month']).any()\nassert all(sha(RAW/r.source_file)==r.sha256 for r in monthly.itertuples())\nassert monthly.selected_count_match.all()\nmonthly['eligible_for_model']=False\nsave(monthly,'monthly_candidates_v2.csv',WORK)", proof: 'Hasil ekstraksi PDF (sel sebelumnya memakai fitz.open + regex konteks kalimat) dikunci: tepat 34 kandidat bulanan, tanpa duplikat tahun–bulan, checksum cocok, dan eligible_for_model=False — kandidat buletin tidak dipakai melatih model.' },
+    '03': { code: "for c in d:\n        v=pd.to_numeric(d[c],errors='coerce')\n        rows.append(dict(role=r.role,column=c,rows=len(d),missing=int(d[c].isna().sum()),blank=int(d[c].astype(str).str.strip().eq('').sum()),negative_numeric=int(v.lt(0).sum()),exact_duplicate_rows=int(d.duplicated(keep=False).sum())))\nsave(pd.DataFrame(rows),'data_quality_report.csv')", proof: 'Audit per kolom menghitung missing, blank, numerik negatif, dan baris duplikat persis. Audit terpisah menandai nilai pecahan DIBI sebagai PERLU_DEFINISI_AGREGASI — tidak dibulatkan diam-diam.' },
+    '04': { code: "d=d.rename(columns=lambda x: re.sub(r'^(20\\d{2})\\.0$',r'\\1',str(x)))\nold=d[col].copy(); d[col]=old.map(cat if field=='type_col' else norm).replace('',pd.NA)\nfor a,b in pd.DataFrame({'old':old,'new':d[col]}).drop_duplicates().itertuples(index=False,name=None):\n    if str(a)!=str(b): logs.append(dict(role=r.role,column=col,before=a,after=b))\nsave(pd.DataFrame(logs,columns=['role','column','before','after']),'cleaning_log.csv')", proof: 'Nama kolom tahun (mis. “2020.0”) dan label kategori/wilayah dinormalisasi lewat fungsi cat()/norm(); setiap perubahan before→after tercatat di cleaning_log.csv, string kosong menjadi NA (bukan nol).' },
+    '05': { code: "f=load('facts.csv'); a=f[f.role.eq('events_type_2010_2024') & f.indicator.eq('events')].copy(); b=f[f.role.eq('events_impact_type_2025') & f.indicator.eq('events')].copy()\nassert a.year.between(2010,2024).all() and b.year.eq(2025).all(); assert b.value.notna().all()\nb=b.groupby(['year','type'],as_index=False).value.sum(); national=pd.concat([a[['year','type','value']],b],ignore_index=True)\nassert not national.duplicated(['year','type']).any() and national.value.notna().all()\nassert set(national.year)==set(range(2010,2026))", proof: 'Format lebar sumber di-melt menjadi format panjang (year, type, value), lalu tabel nasional 2010–2025 disusun dari dua vintage yang kompatibel dengan kunci unik year×type.' },
+    '06': { code: "from shapely.geometry import shape,mapping\nfrom shapely import make_valid\ncounts=Counter(str(f['properties'].get(code)) for f in data['features'])\nvalid=g is not None and g.is_valid and not g.is_empty\nfixed=make_valid(g) if g is not None and not valid else g\nusable=fixed is not None and fixed.is_valid and not fixed.is_empty and fixed.geom_type in ['Polygon','MultiPolygon']", proof: 'Geometri dibaca dengan shapely, diperbaiki dengan make_valid, dan hanya Polygon/MultiPolygon valid yang menjadi kandidat provinsi; sisanya QUARANTINE. Valid topologi ≠ valid administratif.' },
+    '07': { code: "with sqlite3.connect(str(OUT/'bencanalens.db')) as db:\n    queries={'annual_summary_2010_2025':f\"SELECT year, SUM(value) AS events, SUM(CASE WHEN type IN ({hydro}) THEN value ELSE 0 END) AS hydro_events FROM national_type GROUP BY year ORDER BY year\",'type_summary':'SELECT type,SUM(value) AS events FROM national_type GROUP BY type ORDER BY events DESC','reconciliation':'WITH n AS (SELECT year,SUM(value) total FROM national_type GROUP BY year), p AS (SELECT year,SUM(value) total,COUNT(*)-COUNT(value) missing FROM province_year GROUP BY year) SELECT n.year,n.total national,p.total province,p.missing,n.total-p.total difference FROM n LEFT JOIN p USING(year) ORDER BY n.year'}\n    for name,q in queries.items(): save(pd.read_sql_query(q,db),name+'.csv')\npd.testing.assert_series_equal(expected,observed,check_names=False,check_dtype=False)", proof: 'Query agregasi dijalankan di SQLite lalu hasilnya dibandingkan dengan perhitungan Pandas (assert_series_equal). Selisih nasional–provinsi tetap dilaporkan lewat query reconciliation.' },
+    '08': { code: "annual=load('annual_summary_2010_2025.csv',OUT); annual['yoy_pct']=annual.events.pct_change()*100; save(annual,'annual_eda.csv')\nchart(annual.set_index('year')[['events','hydro_events']].plot(title='Frekuensi tercatat per tahun',ylabel='Kejadian'),'temporal')\nt=load('type_summary.csv',OUT); chart(t.set_index('type').events.sort_values().plot.barh(title='Komposisi jenis bencana'),'categories')\np=load('province_year.csv'); heat=p.pivot(index='province',columns='year',values='value'); heat.to_csv(OUT/'province_heatmap.csv')\nprint('Total historis:',annual.events.sum(),'Subtotal hidro:',annual.hydro_events.sum())", proof: 'EDA menghitung perubahan tahunan (yoy_pct), membuat grafik tren & komposisi, serta pivot provinsi×tahun menjadi province_heatmap.csv — sumber heatmap pada slide hasil.' },
+    '09': { code: "a=load('annual_summary_2010_2025.csv',OUT)[['year','hydro_events']].sort_values('year'); assert a.year.tolist()==list(range(2010,2026)); assert a.hydro_events.notna().all(); a['t']=a.year-2010\nsave(a,'hydrometeorological_timeseries.csv',WORK)\nsave(a[a.year.lt(2025)],'development_series.csv',WORK); save(a[a.year.eq(2025)],'holdout_2025.csv',WORK)\n(OUT/'validation_config.json').write_text(json.dumps({'validation_years':list(range(2016,2025)),'holdout':2025,'forecast_year':2026,'selection':'lowest MAE; RMSE tie break','sma_window':3},indent=2))", proof: 'Deret target dipastikan lengkap 16 tahun, lalu dipecah: development 2010–2024 untuk walk-forward 2016–2024 dan holdout 2025 yang dikunci terpisah. Kriteria pemilihan model tertulis: MAE terendah, RMSE sebagai tie-break.' },
+    '10': { code: "def forecasts(train,year):\n    assert train.year.max()<year and len(train)>=3\n    m=LinearRegression().fit((train.year.to_numpy()-2010).reshape(-1,1),train.hydro_events)\n    return {'Naive Forecast':float(train.hydro_events.iloc[-1]),'SMA(3)':float(train.hydro_events.tail(3).mean()),'Regresi Linear Tren':float(m.predict([[year-2010]])[0])}\nfor model,pred in forecasts(train,year).items(): rows.append(dict(year=year,model=model,actual=actual,prediction=pred,error=pred-actual,train_end=int(train.year.max())))\nmetrics.append(dict(model=model,MAE=g.error.abs().mean(),RMSE=np.sqrt((g.error**2).mean()),Bias=g.error.mean(),WAPE=100*g.error.abs().sum()/g.actual.abs().sum()))", proof: 'Definisi metrik persis seperti kode: error = prediksi − aktual; MAE = mean(|error|); RMSE = sqrt(mean(error²)); Bias = mean(error); WAPE = 100·Σ|error|/Σ|aktual|. Pemilihan model = MAE terendah pada walk-forward 2016–2024 (27 prediksi).' },
+    '11': { code: "a=load('hydrometeorological_timeseries.csv'); winner=json.loads((OUT/'selected_model.json').read_text())['model']; preds=forecasts(a,2026)\np=pd.DataFrame([dict(year=2026,model=k,prediction=v,selected=k==winner,status='PROYEKSI_TAHUN_PENUH') for k,v in preds.items()]); save(p,'forecast_2026.csv')\nm=LinearRegression().fit((a.year.to_numpy()-2010).reshape(-1,1),a.hydro_events)\nmeta={'selected':winner,'train_start':2010,'train_end':2025,'n':len(a),'linear_intercept':float(m.intercept_),'linear_slope':float(m.coef_[0]),'uncertainty':'MAE/RMSE historis bukan interval prediksi; 16 observasi; tidak ada prediksi lokasi/tanggal'}", proof: 'Model terpilih (dari selected_model.json) dilatih ulang pada 2010–2025 lalu memprediksi 2026; metadata mencatat intercept, slope, n=16, dan peringatan bahwa MAE/RMSE bukan interval prediksi.' },
+    '12': { code: "if not (RAW/'Data Bencana (1)(1).xlsx').is_file():\n    (OUT/'actual_2026_metadata.json').write_text(json.dumps({'status':'DATA_BELUM_TERSEDIA','unique_events_verified':False}))\n    print('File aktual 2026 belum tersedia. Tidak ada angka aktual yang dibuat.')\nelse:\n    d['date']=pd.to_datetime(d[keys[0]],dayfirst=True,errors='coerce'); assert d.date.notna().all(); assert d.date.between('2026-01-01','2026-11-12').all(), 'Snapshot berbeda dari cakupan laporan; jangan memotong diam-diam.'", proof: 'Notebook menolak membuat angka bila berkas tidak ada, dan menolak rentang tanggal di luar 1 Jan–12 Nov 2026. Kelompok kandidat duplikasi dibentuk dari tanggal+jenis+kabupaten+lokasi — labelnya “kandidat”, bukan duplikasi terbukti.' },
+    '13': { code: "checks=[('historical_years',len(a),16),('total_events',a.events.sum(),50242),('hydro_events',a.hydro_events.sum(),49765),('backtest_rows',len(back),27),('linear_forecast',p.loc[p.model.eq('Regresi Linear Tren'),'prediction'].iloc[0],5182.825),('linear_MAE',round(m.loc[m.model.eq('Regresi Linear Tren'),'MAE'].iloc[0],2),1012.85)]\nv=pd.DataFrame([dict(check=k,observed=x,reference=y,status='MATCH' if np.isclose(x,y,rtol=0,atol=0.0005) else 'REVIEW') for k,x,y in checks]); save(v,'validation_report.csv'); assert v.status.eq('MATCH').all(),'Perbedaan dari snapshot laporan; selesaikan atau dokumentasikan sebelum ekspor final.'", proof: 'Kontrol numerik membandingkan artefak olahan dengan nilai acuan laporan (16 tahun, 50.242, 49.765, 27 backtest, forecast 5.182,825, MAE 1.012,85) dan ekspor hanya lanjut bila semua MATCH; manifest SHA-256 dibuat sesudahnya.' }
+  };
+  var RESEARCH_SLIDES = [
+    { n: 8, label: 'LANDASAN', title: 'Kerangka Pemikiran Penelitian', sub: 'Masalah data → kebutuhan analisis → proses Data Analytics → luaran yang dapat ditelusuri.', type: 'framework', source: 'BAB I–III / inventaris penelitian.' },
+    { n: 9, label: 'LANDASAN', title: 'Pendekatan dan Desain Penelitian', sub: 'Kuantitatif non-eksperimental dengan analitik deskriptif, spasial, dan prediktif.', type: 'design', source: 'Metode yang terdokumentasi di aplikasi.' },
+    { n: 10, label: 'LANDASAN', title: 'Alur Penelitian BencanaLens', sub: 'Proses end-to-end dari identifikasi masalah hingga implementasi dashboard.', type: 'workflow', source: 'Alur 13 notebook dan implementasi dashboard.' },
+    { n: 11, label: 'LANDASAN', title: 'Sumber Data dan Granularitas', sub: 'Setiap sumber dipakai sesuai unit pengamatan; agregat tidak dipaksakan untuk sama.', type: 'sources', source: 'Inventaris 57 berkas sumber di aplikasi.' },
+    { n: 12, label: 'LANDASAN', title: 'Teknologi dan Lingkungan Penelitian', sub: 'Pemisahan lingkungan pengolahan data dari lapisan implementasi dashboard.', type: 'technology', source: 'Teknologi yang tercantum pada deck sebelumnya.' },
+    { n: 13, label: '13 NOTEBOOK', title: 'Notebook 01 — Data Understanding', sub: 'Inventaris sumber, format, atribut, periode, dan unit pengamatan.', type: 'notebook', notebook: ['01', 'Data Understanding', 'Inventaris sumber, struktur berkas, atribut, dan periode.', 'Dataset BNPB, PDF, GeoJSON, metadata.', 'Inventaris sumber dan batas penggunaan per granularitas.'] },
+    { n: 14, label: '13 NOTEBOOK', title: 'Notebook 02 — Data Extraction', sub: 'Membaca sumber heterogen dan menata hasil pembacaan secara terstruktur.', type: 'notebook', notebook: ['02', 'Data Extraction', 'Ekstraksi CSV, Excel, PDF, serta GeoJSON dan standardisasi hasil baca.', 'Berkas tabular, dokumen, dan geospasial.', 'Tabel hasil ekstraksi yang siap diaudit.'] },
+    { n: 15, label: '13 NOTEBOOK', title: 'Notebook 03 — Data Quality Assessment', sub: 'Menilai kelengkapan, konsistensi, duplikasi kandidat, tipe data, dan granularitas.', type: 'notebook', notebook: ['03', 'Data Quality Assessment', 'Audit kelengkapan, konsistensi, validitas, dan rekonsiliasi antarsumber.', 'Hasil ekstraksi dan metadata sumber.', 'Temuan audit; kandidat duplikasi tidak diperlakukan sebagai duplikasi definitif.'] },
+    { n: 16, label: '13 NOTEBOOK', title: 'Notebook 04 — Data Cleaning', sub: 'Normalisasi kategori/wilayah, tanggal, nilai kosong, dan atribut dengan jejak perubahan.', type: 'notebook', notebook: ['04', 'Data Cleaning', 'Standardisasi label, tanggal, nama wilayah, dan dokumentasi perubahan.', 'Dataset hasil audit.', 'Dataset bersih sesuai aturan transformasi yang terdokumentasi.'] },
+    { n: 17, label: '13 NOTEBOOK', title: 'Notebook 05 — Data Transformation', sub: 'Membentuk dataset analitik sesuai kebutuhan waktu, wilayah, dan kategori.', type: 'notebook', notebook: ['05', 'Data Transformation', 'Agregasi periode dan pembentukan struktur dataset analitik.', 'Dataset bersih per granularitas.', 'Tabel analitik untuk EDA, SQL, spasial, dan deret waktu.'] },
+    { n: 18, label: '13 NOTEBOOK', title: 'Notebook 06 — Geospatial Processing', sub: 'Pembacaan GeoJSON, pemeriksaan geometri, dan agregasi wilayah secara terpisah.', type: 'notebook', notebook: ['06', 'Geospatial Processing', 'Validasi geometri/CRS dan pemadanan wilayah bila tersedia.', 'GeoJSON dan tabel agregat wilayah.', 'Visualisasi agregasi provinsi/kabupaten; validitas topologi ≠ validitas administratif.'] },
+    { n: 19, label: '13 NOTEBOOK', title: 'Notebook 07 — SQL Data Analysis', sub: 'Query agregasi menurut waktu, wilayah, dan jenis serta pemeriksaan konsistensi hasil.', type: 'notebook', notebook: ['07', 'SQL Data Analysis', 'Pengelompokan dan pemeriksaan hasil query terhadap perhitungan lain.', 'Tabel analitik terstruktur.', 'Agregat SQL untuk mendukung EDA dan kontrol numerik.'] },
+    { n: 20, label: '13 NOTEBOOK', title: 'Notebook 08 — Exploratory Data Analysis', sub: 'Distribusi frekuensi, komposisi jenis, tren, dampak, dan pola spasial.', type: 'eda', source: 'ANNUAL, CATEGORIES, PROV_A/B/C, IMPACT_* dalam app.js.' },
+    { n: 21, label: '13 NOTEBOOK', title: 'Notebook 09 — Time Series Preparation', sub: 'Menyusun frekuensi nasional tahunan 2010–2025 untuk target hidrometeorologi.', type: 'timeseries', source: 'ANNUAL dalam app.js.' },
+    { n: 22, label: '13 NOTEBOOK', title: 'Notebook 10 — Forecasting Model Evaluation', sub: 'Perbandingan Naive, SMA(3), dan Regresi Linear Tren melalui walk-forward.', type: 'evaluation', source: 'WF, WF_ACTUAL, dan METRICS dalam app.js.' },
+    { n: 23, label: '13 NOTEBOOK', title: 'Notebook 11 — Final Forecasting 2026', sub: 'Refit model terpilih dengan historis hingga 2025 dan proyeksi sebagai estimasi.', type: 'forecast', source: 'METRICS.Regresi Linear Tren dalam app.js.' },
+    { n: 24, label: '13 NOTEBOOK', title: 'Notebook 12 — Actual Data 2026 Analysis', sub: 'Data aktual sementara dipisahkan dari data latih dan evaluasi model.', type: 'actual', source: 'Status 2026 yang terdokumentasi dalam aplikasi.' },
+    { n: 25, label: '13 NOTEBOOK', title: 'Notebook 13 — Data Validation and Export', sub: 'Kontrol numerik internal, validasi struktur ekspor, dan penyiapan dashboard.', type: 'validation', source: 'Dokumentasi dashboard dan audit yang tersedia.' },
+    { n: 26, label: 'HASIL', title: 'Ringkasan Hasil Penelitian', sub: 'Cakupan data historis, fokus hidrometeorologi, data 2026 sementara, dan proses olah.', type: 'summary', source: 'ANNUAL dan status 2026 dalam app.js.' },
+    { n: 27, label: 'HASIL', title: 'Hasil Audit dan Rekonsiliasi Data', sub: 'Konflik agregasi dilaporkan sebagai temuan, bukan disamakan secara arbitrer.', type: 'audit', source: 'RECON dan AUDIT_CARDS dalam app.js.' },
+    { n: 28, label: 'HASIL', title: 'Hasil Analisis Temporal', sub: 'Frekuensi 2010–2025 berfluktuasi; tren tidak membuktikan perubahan tingkat bahaya.', type: 'temporal', source: 'ANNUAL dalam app.js.' },
+    { n: 29, label: 'HASIL', title: 'Hasil Komposisi Jenis Bencana', sub: 'Enam kategori hidrometeorologi mendominasi kompilasi kejadian historis.', type: 'categories', source: 'CATEGORIES dalam app.js.' },
+    { n: 30, label: 'HASIL', title: 'Hasil Analisis Spasial dan Spasio-Temporal', sub: 'Sebaran frekuensi tercatat antarprovinsi; frekuensi bukan ukuran risiko.', type: 'spatial', source: 'PROV_A, PROV_B, PROV_C dalam app.js.' },
+    { n: 31, label: 'HASIL', title: 'Hasil Analisis Dampak Bencana', sub: 'Indikator dampak dibaca per definisi, satuan, periode, dan cakupan masing-masing.', type: 'impact', source: 'IMPACT_2025 dan IMPACT_HIST dalam app.js.' },
+    { n: 32, label: 'HASIL', title: 'Hasil Evaluasi Model', sub: 'Regresi Linear Tren memiliki MAE terendah pada evaluasi walk-forward yang terdokumentasi.', type: 'evaluation', source: 'METRICS dalam app.js.' },
+    { n: 33, label: 'HASIL', title: 'Hasil Holdout 2025', sub: 'Holdout 2025 dilaporkan terpisah dari evaluasi walk-forward.', type: 'holdout', source: 'METRICS dan data aktual 2025 dalam app.js.' },
+    { n: 34, label: 'HASIL', title: 'Proyeksi Frekuensi Bencana 2026', sub: 'Estimasi model untuk frekuensi nasional tahunan hidrometeorologi; bukan kejadian aktual.', type: 'forecast', source: 'METRICS.Regresi Linear Tren dalam app.js.' },
+    { n: 35, label: 'HASIL', title: 'Analisis Data Aktual Sementara 2026', sub: 'Snapshot 1 Januari–12 November 2026 dengan batas interpretasi yang eksplisit.', type: 'actual', source: 'Status data 2026 yang terdokumentasi dalam aplikasi.' },
+    { n: 36, label: 'IMPLEMENTASI', title: 'Validasi dan Integrasi Dashboard', sub: 'Jalur ketertelusuran dari data mentah hingga lapisan visualisasi BencanaLens.', type: 'integration', source: 'Arsitektur aplikasi dan dokumentasi QA yang tersedia.' },
+    { n: 37, label: 'IMPLEMENTASI', title: 'Live Demo BencanaLens', sub: 'Akses dashboard daring dan konfigurasi tautan 13 notebook Google Colab.', type: 'demo', source: 'URL dashboard dari permintaan pengguna.' },
+    { n: 38, label: 'PENUTUP', title: 'Pembahasan Kritis dan Keterbatasan', sub: 'Membedakan temuan berbasis data, batas sumber, dan batas pengujian sistem.', type: 'limits', source: 'Audit dan hasil evaluasi yang terdokumentasi.' },
+    { n: 39, label: 'PENUTUP', title: 'Kesimpulan dan Saran', sub: 'Sintesis hasil untuk menjawab fokus pengolahan, pola, model, dan implementasi.', type: 'conclusion', source: 'Ringkasan hasil BencanaLens.' },
+    { n: 40, label: 'PENUTUP', title: 'Daftar Pustaka', sub: 'Daftar pustaka APA 7 sesuai proposal — hanya referensi yang benar-benar digunakan.', type: 'references', source: 'PROPOSAL PROYEK — DAFTAR PUSTAKA (disalin utuh, 24 referensi).' }
+  ];
+  var SLIDES = BASE_SLIDES.slice(0, 7).concat(RESEARCH_SLIDES.map(function (s) {
+    return { id: 'scene-research-' + s.n, label: s.label, title: s.title, sub: s.sub, research: s };
+  })).concat([BASE_SLIDES[12]]);
+
+  function card(title, body, cls) {
+    return '<article class="card ' + (cls || '') + '"><div class="mini-title">' + title + '</div><div class="body-copy mt-3">' + body + '</div></article>';
+  }
+  function bullets(items) { return '<ul class="bullet-list">' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  function researchChart(kind) {
+    if (kind === 'temporal' || kind === 'timeseries') return '<div id="research-chart-' + kind + '" class="relative h-[330px]"></div>';
+    if (kind === 'categories') return '<div id="research-chart-categories" class="relative h-[360px]"></div>';
+    if (kind === 'spatial') return '<div id="research-chart-spatial" class="relative h-[290px]"></div>';
+    if (kind === 'impact') return '<div id="research-chart-impact" class="relative h-[330px]"></div>';
+    if (kind === 'evaluation' || kind === 'forecast' || kind === 'holdout') return '<div id="research-chart-forecast" class="relative h-[290px]"></div>';
+    return '';
+  }
+  function researchRibbon(type) {
+    var copy = {
+      framework: ['Fokus masalah', 'Data tersebar dan granularitas berbeda', 'Prinsip', 'Analisis mengikuti unit pengamatan', 'Luaran', 'Dashboard dengan batas interpretasi'],
+      design: ['Paradigma', 'Kuantitatif • non-eksperimental', 'Analitik', 'Deskriptif, spasial, prediktif', 'Batas', 'Tidak menguji kausalitas atau risiko'],
+      workflow: ['Tahap', '16 langkah dari masalah hingga evaluasi', 'Kontrol', 'Audit dilakukan sebelum visualisasi', 'Data 2026', 'Dipisah dari pelatihan model'],
+      sources: ['Inventaris', '57 berkas sumber', 'Kunci baca', 'Periode, atribut, dan granularitas', 'Aturan', 'Tidak menggabungkan tabel yang tak kompatibel'],
+      technology: ['Analitik', 'Python, Pandas, SQL/SQLite', 'Spasial', 'GeoJSON dan validasi geometri', 'Penyajian', 'Web dashboard BencanaLens'],
+      notebook: ['Bukti', 'Cuplikan berasal dari notebook sumber', 'Keluaran', 'Artefak per tahap dapat ditelusuri', 'Kegunaan', 'Menjaga proses tetap replikabel'],
+      eda: ['Unit analisis', 'Agregat menurut dimensi yang tersedia', 'Visual', 'Tren, kategori, wilayah, dampak', 'Interpretasi', 'Pola bukan bukti sebab-akibat'],
+      timeseries: ['Target', 'Frekuensi hidro nasional tahunan', 'Validasi', 'Walk-forward 2016–2024', 'Holdout', '2025 dipisahkan'],
+      evaluation: ['Kandidat', 'Naive • SMA(3) • regresi tren', 'Metrik', 'MAE, RMSE, Bias, WAPE', 'Pemilihan', 'Berdasarkan evaluasi, bukan angka proyeksi'],
+      forecast: ['Refit', 'Historis hingga 2025', 'Estimasi', '5.183 kejadian untuk 2026', 'Peringatan', 'Bukan aktual atau early warning'],
+      actual: ['Periode', '1 Jan–12 Nov 2026', 'Unit', 'Baris sumber, bukan kejadian unik', 'Status', 'Perlu verifikasi dan rekonsiliasi'],
+      validation: ['Kontrol', 'Numerik dan struktur ekspor', 'Pemisahan', 'Internal ≠ validasi independen', 'Tujuan', 'Dataset siap dipakai dashboard'],
+      summary: ['Historis', '2010–2025', 'Fokus', 'Enam kategori hidrometeorologi', 'Komunikasi', 'Dashboard membedakan status data'],
+      audit: ['Rekonsiliasi', 'Selisih ditampilkan apa adanya', 'Kandidat', 'Tidak otomatis dihapus', 'Ketertelusuran', 'Sumber dan granularity dijaga'],
+      temporal: ['Puncak', '5.402 kejadian pada 2021', 'Fluktuasi', 'Bukan tren kenaikan monoton', 'Makna', 'Tidak membuktikan perubahan bahaya'],
+      categories: ['Dominan', 'Banjir dan cuaca ekstrem', 'Kelompok', 'Enam kategori operasional', 'Batas', 'Komposisi ≠ risiko'],
+      spatial: ['Tingkat analisis', 'Agregat provinsi', 'Perbandingan', 'Rerata periode dan frekuensi', 'Batas', 'Bukan inferensi klaster atau risiko'],
+      impact: ['Satuan', 'Orang, rumah, dan unit dipisahkan', 'Cakupan', 'Mengikuti ketersediaan indikator', 'Aturan', 'Tidak membuat skor komposit'],
+      holdout: ['Periode uji', '2025', 'Pemisahan', 'Bukan bagian metrik walk-forward', 'Makna', 'Satu tahun belum cukup untuk kepastian'],
+      integration: ['Input', 'Dataset hasil notebook', 'Output', 'Halaman analitik dashboard', 'Validasi', 'Perlu artefak QA versi terbaru'],
+      demo: ['Mulai', 'Overview dashboard', 'Eksplorasi', 'Historis → spasial → forecasting', 'Transparansi', 'Lihat penanda status data'],
+      limits: ['Kualitas sumber', 'Menentukan batas kesimpulan', 'Model', 'Observasi dan galat terbatas', 'Sistem', 'Kontrol angka bukan seluruh pengujian'],
+      conclusion: ['Kontribusi', 'Alur analitik dapat ditelusuri', 'Nilai utama', 'Transparansi status dan granularitas', 'Lanjutan', 'Rekonsiliasi serta evaluasi berkelanjutan'],
+      references: ['Sumber', 'Daftar pustaka proposal', 'Format', 'APA sesuai dokumen', 'Catatan', '24 referensi lengkap sesuai proposal']
+    }[type];
+    if (!copy) return '';
+    return '<div class="research-ribbon"><div><span class="mini-title">' + copy[0] + '</span><strong>' + copy[1] + '</strong></div><div><span class="mini-title">' + copy[2] + '</span><strong>' + copy[3] + '</strong></div><div><span class="mini-title">' + copy[4] + '</span><strong>' + copy[5] + '</strong></div></div>';
+  }
+  function renderResearchBody(s) {
+    var n = s.n, type = s.type, a;
+    if (type === 'references') return referencesHTML();
+    if (type === 'framework') return '<div class="flex gap-5 items-stretch mt-10"><div class="flow-node"><div class="mini-title">Permasalahan</div>' + bullets(['Data tersebar dan format berbeda', 'Granularitas nasional, provinsi, bulanan, dan catatan sumber berbeda', 'Kebutuhan pola spasio-temporal serta prediksi frekuensi']) + '</div><div class="flow-arrow">→</div><div class="flow-node"><div class="mini-title">Kebutuhan Analisis</div>' + bullets(['Audit, rekonsiliasi, dan keterlacakan', 'EDA temporal, spasial, dampak', 'Evaluasi model yang transparan']) + '</div><div class="flow-arrow">→</div><div class="flow-node"><div class="mini-title">Proses Data Analytics</div>' + bullets(['Ekstraksi → pembersihan → transformasi', 'SQL, geospasial, EDA, deret waktu', 'Validasi dan ekspor dataset']) + '</div><div class="flow-arrow">→</div><div class="flow-node"><div class="mini-title">Luaran</div>' + bullets(['Informasi historis', 'Pola spasio-temporal dan dampak', 'Evaluasi model & dashboard interaktif']) + '</div></div>' + card('Pesan utama', 'BencanaLens menghubungkan proses analitik yang dapat ditelusuri dengan penyajian dashboard; dashboard bukan sistem peringatan dini.', 'mt-7 border-data-teal/60');
+    if (type === 'design') return '<div class="grid grid-cols-3 gap-6 mt-9">' + card('Deskriptif', 'Menjawab <b>apa yang tercatat</b>: frekuensi, kategori, tren, dan dampak.') + card('Spasial', 'Menjawab <b>di mana frekuensi tercatat</b> pada agregasi wilayah; bukan pemetaan risiko.') + card('Prediktif', 'Mengestimasi <b>frekuensi tahunan nasional</b> melalui pembanding model sederhana.') + '</div><div class="flex gap-5 mt-7"><div class="flow-node"><div class="mini-title">Desain</div><div class="kpi-value">Kuantitatif</div><p class="muted mt-2">Non-eksperimental • data sekunder</p></div><div class="flow-node"><div class="mini-title">Alur data</div><div class="body-copy mt-4">Sumber → audit → dataset analitik → analisis → validasi → dashboard</div></div><div class="flow-node status-warn"><div class="mini-title text-disaster-amber">Prinsip interpretasi</div><div class="body-copy mt-4">Fakta, interpretasi, status verifikasi, dan keterbatasan disajikan terpisah.</div></div></div>';
+    if (type === 'workflow') { a = ['Identifikasi masalah & literatur', 'Tujuan dan batasan', 'Pengumpulan & pemahaman data', 'Kualitas, rekonsiliasi, cleaning', 'Transformasi, geospasial & SQL', 'EDA & persiapan deret waktu', 'Model, evaluasi, refit & proyeksi', 'Validasi, ekspor, dashboard, pengujian']; return '<div class="grid grid-cols-4 gap-4 mt-8">' + a.map(function (x, i) { return '<div class="card"><span class="font-numeric text-data-teal text-2xl">' + String(i + 1).padStart(2, '0') + '</span><p class="body-copy mt-3">' + x + '</p></div>'; }).join('') + '</div>' + card('Batas data 2026', 'Data aktual sementara 2026 adalah pendukung dashboard; tidak dipakai sebagai data pelatihan atau evaluasi model.', 'mt-6 status-warn'); }
+    if (type === 'sources') return '<div class="grid grid-cols-3 gap-5 mt-8">' + card('Historis BNPB', '2010–2025 • agregat nasional/tahun/jenis. Dasar analisis frekuensi dan deret waktu.') + card('Rekap wilayah & dampak', 'Provinsi/kabupaten dan indikator dampak digunakan sesuai periode serta atribut yang tersedia.') + card('Buletin & buku tahunan', 'Sumber pembanding/dokumenter; tidak diasumsikan setara dengan catatan kejadian individual.') + card('Aktual sementara 2026', '2.414 baris sumber • 1 Jan–12 Nov 2026 • bukan total kejadian unik final.', 'status-warn') + card('GeoJSON', 'Batas wilayah untuk pemetaan agregat; pemeriksaan geometri berbeda dari validasi administratif.') + card('Metadata pembanding', 'Versi sumber, granularitas, dan status verifikasi diperlukan untuk rekonsiliasi.') + '</div>';
+    if (type === 'technology') return '<div class="grid grid-cols-4 gap-5 mt-9">' + ['Python & Pandas', 'SQLite & SQL', 'Scikit-learn', 'Shapely / GeoJSON', 'Google Colab', 'Plotly', 'HTML / CSS / JavaScript', 'Vercel'].map(function (x) { return '<div class="card"><span class="material-symbols-outlined text-data-teal text-3xl">terminal</span><p class="body-copy mt-3">' + x + '</p></div>'; }).join('') + '</div><div class="flex gap-5 mt-7"><div class="flow-node"><div class="mini-title">Lingkungan analitik</div><p class="body-copy mt-3">Notebook, Python, SQL, geospasial, dan artefak validasi.</p></div><div class="flow-arrow">→</div><div class="flow-node"><div class="mini-title">Implementasi dashboard</div><p class="body-copy mt-3">Aplikasi web BencanaLens untuk visualisasi, navigasi, dan komunikasi status data.</p></div></div>';
+    if (type === 'notebook') { a = s.notebook; var proof = NOTEBOOK_PROOF_EXACT[a[0]] || NOTEBOOK_PROOF[a[0]]; return '<div class="grid grid-cols-3 gap-6 mt-8"><div class="card"><div class="mini-title">Tujuan • notebook ' + a[0] + '</div><div class="body-copy mt-3">' + a[2] + '</div></div><div class="card"><div class="mini-title">Input</div><div class="body-copy mt-3">' + a[3] + '</div></div><div class="card"><div class="mini-title">Output & alasan</div><div class="body-copy mt-3">' + a[4] + '</div></div></div><div class="grid grid-cols-5 gap-5 mt-7"><div class="col-span-3 card"><div class="mini-title">Cuplikan kode representatif • sumber notebook</div><pre>' + proof.code.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre></div><div class="col-span-2 card"><div class="mini-title">Fungsi & bukti</div><p class="body-copy mt-3">' + proof.proof + '</p><p class="muted mt-4">Sumber: ' + a[0] + '_' + a[1].replace(/ /g, '_') + '.ipynb</p></div></div>'; }
+    if (type === 'eda') return '<div class="grid grid-cols-4 gap-5 mt-7"><div class="card"><div class="kpi-value">50.242</div><p class="muted mt-2">kejadian historis</p></div><div class="card"><div class="kpi-value">49.765</div><p class="muted mt-2">hidrometeorologi</p></div><div class="card"><div class="kpi-value">99,05%</div><p class="muted mt-2">proporsi hidrometeorologi</p></div><div class="card"><div class="kpi-value">16</div><p class="muted mt-2">observasi tahunan</p></div></div><div class="grid grid-cols-2 gap-6 mt-6">' + card('Cakupan eksplorasi', 'Tren tahunan, komposisi jenis, distribusi provinsi, dan dampak dieksplorasi dengan granularitas yang tidak dicampur.') + card('Interpretasi', 'Hasil EDA menunjukkan pola catatan data; tidak digunakan untuk menyimpulkan penyebab maupun tingkat risiko.') + '</div>';
+    if (type === 'timeseries') return '<div class="grid grid-cols-4 gap-5 mt-8"><div class="card"><div class="kpi-value">2010–2025</div><p class="muted mt-2">periode observasi historis</p></div><div class="card"><div class="kpi-value">16</div><p class="muted mt-2">observasi tahunan</p></div><div class="card"><div class="kpi-value">49.765</div><p class="muted mt-2">target hidro historis</p></div><div class="card status-warn"><div class="kpi-value text-disaster-amber">2026</div><p class="muted mt-2">di luar data latih/evaluasi</p></div></div><div class="card mt-6">' + researchChart('timeseries') + '</div>';
+    if (type === 'evaluation') return '<div class="grid grid-cols-3 gap-5 mt-8">' + Object.keys(METRICS).map(function (m) { var v = METRICS[m]; return '<div class="card"><div class="mini-title">' + m + '</div><div class="kpi-value">' + fmt(v.mae, 2) + '</div><p class="muted mt-1">MAE • RMSE ' + fmt(v.rmse, 2) + '</p><p class="muted mt-2">Bias ' + fmt(v.bias, 2) + ' • WAPE ' + fmt(v.wape, 2) + '%</p></div>'; }).join('') + '</div><div class="card mt-6">' + researchChart('evaluation') + '</div><p class="source-note">Walk-forward 2016–2024 dan holdout 2025 dipisahkan dalam penjelasan hasil.</p>';
+    if (type === 'forecast') return '<div class="grid grid-cols-3 gap-6 mt-8"><div class="card border-data-teal/70"><div class="mini-title">Model terpilih</div><div class="body-copy mt-3">Regresi Linear Tren</div></div><div class="card"><div class="mini-title">Proyeksi 2026</div><div class="kpi-value">5.183</div><p class="muted mt-2">kejadian hidrometeorologi (estimasi titik)</p></div><div class="card status-warn"><div class="mini-title text-disaster-amber">Batas klaim</div><div class="body-copy mt-3">Bukan data aktual, prediksi lokasi/tanggal, maupun peringatan dini.</div></div></div><div class="card mt-6">' + researchChart('forecast') + '</div>';
+    if (type === 'actual') return '<div class="grid grid-cols-4 gap-5 mt-8"><div class="card"><div class="kpi-value">2.414</div><p class="muted mt-2">baris sumber 2026</p></div><div class="card"><div class="kpi-value">2.362</div><p class="muted mt-2">baris hidrometeorologi</p></div><div class="card"><div class="kpi-value">52</div><p class="muted mt-2">baris nonhidrometeorologi</p></div><div class="card"><div class="kpi-value">569</div><p class="muted mt-2">kombinasi agregat</p></div></div>' + card('Peringatan kualitas data', 'Cakupan 1 Januari–12 November 2026. Jumlah baris sumber tidak otomatis sama dengan jumlah kejadian unik terverifikasi; kandidat duplikasi tidak dihapus otomatis.', 'mt-7 status-warn');
+    if (type === 'validation') return '<div class="flex gap-5 mt-9"><div class="flow-node"><div class="mini-title">Kontrol numerik</div><p class="body-copy mt-3">Pemeriksaan konsistensi internal hasil olah dan agregat.</p></div><div class="flow-arrow">→</div><div class="flow-node"><div class="mini-title">Struktur ekspor</div><p class="body-copy mt-3">Skema, tipe kolom, dan kesiapan dataset untuk visualisasi.</p></div><div class="flow-arrow">→</div><div class="flow-node"><div class="mini-title">Dashboard</div><p class="body-copy mt-3">Integrasi visualisasi dan status data yang dapat dilacak.</p></div></div>' + card('Batas validasi', 'Kontrol numerik internal berbeda dari validasi independen serta pengujian fungsional dashboard.', 'mt-8 status-warn');
+    if (type === 'summary') return '<div class="grid grid-cols-5 gap-5 mt-9">' + [['50.242', 'kejadian historis'], ['49.765', 'hidrometeorologi'], ['99,05%', 'proporsi hidro'], ['2.414', 'baris aktual sementara 2026'], ['13', 'notebook pengolahan']].map(function (x) { return '<div class="card"><div class="kpi-value">' + x[0] + '</div><p class="muted mt-2">' + x[1] + '</p></div>'; }).join('') + '</div>';
+    if (type === 'audit') return '<div class="grid grid-cols-3 gap-6 mt-8">' + card('Agregat', 'Nasional 50.242 vs agregat provinsi 50.288; selisih 46 kejadian tidak dipaksa sama.') + card('Rekonsiliasi', '14 dari 16 tahun memiliki selisih; nilai terbesar tercatat 10 pada 2018.') + card('Data 2026', '12 kelompok kandidat / 24 baris perlu pemeriksaan identitas; bukan bukti duplikasi definitif.', 'status-warn') + '</div><div class="card mt-7"><div id="research-chart-audit" class="relative h-[300px]"></div></div>';
+    if (type === 'temporal') return '<div class="grid grid-cols-4 gap-5 mt-7"><div class="card"><div class="kpi-value">5.402</div><p class="muted mt-2">puncak 2021</p></div><div class="card"><div class="kpi-value">1.619</div><p class="muted mt-2">minimum 2011</p></div><div class="card"><div class="kpi-value">3.140,13</div><p class="muted mt-2">rerata/tahun</p></div><div class="card"><div class="kpi-value">+36,15%</div><p class="muted mt-2">YoY 2025 vs 2024</p></div></div><div class="card mt-6">' + researchChart('temporal') + '</div>';
+    if (type === 'categories') return '<div class="grid grid-cols-5 gap-5 mt-7"><div class="col-span-3 card">' + researchChart('categories') + '</div><div class="col-span-2 card"><div class="mini-title">Interpretasi</div>' + bullets(['Banjir 17.048 dan cuaca ekstrem 14.114 menjadi dua kategori terbesar.', 'Enam kategori fokus menghasilkan 49.765 kejadian hidrometeorologi.', 'Komposisi kejadian bukan probabilitas bahaya atau ukuran risiko.']) + '</div></div>';
+    if (type === 'spatial') return '<div class="grid grid-cols-5 gap-6 mt-7"><div class="col-span-3 card">' + researchChart('spatial') + '</div><div class="col-span-2 card"><div class="mini-title">Pola yang tercatat</div>' + bullets(['2010–2019: Jawa Tengah memiliki rerata tertinggi (535,30).', '2020–2025: Jawa Barat memiliki rerata tertinggi (835,33).', 'Peta/ranking menunjukkan frekuensi agregat, bukan risiko bencana.']) + '</div></div>';
+    if (type === 'impact') return '<div class="grid grid-cols-4 gap-5 mt-7">' + IMPACT_2025.map(function (x) { return '<div class="card"><div class="kpi-value">' + fmt(x.v) + '</div><p class="muted mt-2">' + x.k + ' • 2025</p></div>'; }).join('') + '</div><div class="card mt-6">' + researchChart('impact') + '</div>';
+    if (type === 'holdout') return '<div class="grid grid-cols-3 gap-6 mt-9"><div class="card"><div class="mini-title">Aktual 2025</div><div class="kpi-value">4.691</div><p class="muted mt-2">kejadian hidrometeorologi</p></div><div class="card"><div class="mini-title">Regresi Linear Tren</div><div class="kpi-value">321,22</div><p class="muted mt-2">galat absolut holdout</p></div><div class="card status-warn"><div class="mini-title text-disaster-amber">Interpretasi</div><p class="body-copy mt-3">Satu tahun holdout tidak menjamin kestabilan performa jangka panjang.</p></div></div><div class="card mt-7">' + researchChart('holdout') + '</div>';
+    if (type === 'integration') return '<div class="flex gap-4 mt-10">' + ['Data mentah', 'Notebook & audit', 'Dataset final', 'Lapisan analitik', 'Visualisasi', 'Dashboard'].map(function (x, i) { return '<div class="flow-node"><div class="font-numeric text-data-teal">0' + (i + 1) + '</div><p class="body-copy mt-3">' + x + '</p></div>' + (i < 5 ? '<div class="flow-arrow">→</div>' : ''); }).join('') + '</div>' + card('Status validasi', 'Halaman dashboard yang terdokumentasi: Overview, Historical Analysis, Monthly Trends, Spatial Analysis, Impact Analysis, Forecasting, Actual 2026, dan Data Quality. Pengujian fungsional versi terbaru perlu dibuktikan dengan artefak QA.', 'mt-8 status-warn');
+    if (type === 'demo') return '<div class="grid grid-cols-2 gap-7 mt-9"><div class="card border-data-teal/70"><div class="mini-title">Dashboard live</div><div class="body-copy mt-4">Buka Overview BencanaLens untuk memulai demonstrasi.</div><a class="inline-flex items-center gap-2 mt-6 px-5 py-3 rounded border border-data-teal text-data-teal font-numeric" target="_blank" rel="noopener" href="https://bencanalens-indonesia.vercel.app/#overview">Buka bencanalens-indonesia.vercel.app <span class="material-symbols-outlined">open_in_new</span></a><p class="muted mt-6">Urutan demo: Overview → Historical → Spatial → Forecasting → Actual 2026 → Data Quality.</p></div><div class="card"><div class="mini-title">Google Colab</div><div id="colab-link-list" class="grid grid-cols-2 gap-3 mt-5"></div><p class="muted mt-5">Konfigurasi URL: konstanta <code>COLAB_LINKS</code> pada <code>app.js</code>.</p></div></div>';
+    if (type === 'limits') return '<div class="grid grid-cols-2 gap-6 mt-8"><div class="card"><div class="mini-title">Temuan penelitian</div>' + bullets(['Data historis menunjukkan dominasi hidrometeorologi.', 'Frekuensi berubah antarperiode dan wilayah.', 'Regresi Linear Tren terbaik pada metrik walk-forward yang tersedia.']) + '</div><div class="card status-warn"><div class="mini-title text-disaster-amber">Implikasi & keterbatasan</div>' + bullets(['Kualitas dan granularitas sumber membatasi keterbandingan.', 'Konflik agregasi dan 2026 sementara memerlukan status jelas.', '16 observasi tahunan serta galat model membatasi inferensi.', 'Kontrol angka tidak sama dengan validasi sistem independen.']) + '</div></div>';
+    if (type === 'conclusion') return '<div class="grid grid-cols-2 gap-6 mt-8">' + card('Kesimpulan', '<ol class="bullet-list"><li>Audit dan granularitas merupakan bagian penting dari hasil.</li><li>Data memperlihatkan pola temporal dan spasial frekuensi tercatat.</li><li>Dampak harus dibaca per indikator.</li><li>Model terpilih memberi estimasi, bukan kepastian.</li><li>Dashboard mengomunikasikan hasil dan batas data.</li></ol>') + card('Saran', '<ol class="bullet-list"><li>Perkuat provenance, identitas kejadian, dan rekonsiliasi.</li><li>Perpanjang deret dan evaluasi stabilitas model.</li><li>Dokumentasikan uji dashboard versi terbaru.</li><li>Lengkapi metadata definisi indikator dan geospasial.</li></ol>', 'status-warn') + '</div>';
+    if (type === 'references') return '<div class="grid grid-cols-2 gap-5 mt-7 text-[14px] leading-relaxed text-dark-on-surface-variant"><div class="card">Alexakis, T., Adamopoulou, E., Peppes, N., Daskalakis, E., & Ntouskas, G. (2025). <i>Evaluating data quality: Comparative insights on standards, methodologies, and modern software tools.</i> Electronics, 14(15), 3038. https://doi.org/10.3390/electronics14153038<br><br>Anggara, Y. Y., et al. (2026). <i>A regime-aware deep learning for long-term hydrometeorological disaster forecasting.</i> Jurnal Geografi, 23(1). https://doi.org/10.15294/jg.v23i1.49495<br><br>BNPB. (2023a). <i>Peraturan BNPB Nomor 1 Tahun 2023 tentang Satu Data Bencana.</i><br><br>BNPB. (2023b). <i>Petunjuk Pelaksanaan Nomor 7 Tahun 2023 tentang Standar Data Kejadian dan Dampak Bencana.</i></div><div class="card">Hewamalage, H., Ackermann, K., & Bergmeir, C. (2023). <i>Forecast evaluation for data scientists: Common pitfalls and best practices.</i> Data Mining and Knowledge Discovery, 37(2), 788–832. https://doi.org/10.1007/s10618-022-00894-5<br><br>Hyndman, R. J., & Athanasopoulos, G. (2021). <i>Forecasting: Principles and practice</i> (3rd ed.). OTexts.<br><br>Miller, R., et al. (2024). <i>A framework for current and new data quality dimensions.</i> Data, 9(12), 151.<br><br>Ramadhan, R., et al. (2026). <i>Spatio-temporal variability of hydrometeorological disasters in Indonesia.</i> International Journal of Disaster Risk Reduction, 143, 106256.</div></div><p class="source-note">Daftar ringkas ini disalin dari proposal yang disediakan. Lihat daftar pustaka proposal untuk referensi lengkap.</p>';
+    return '<div class="card mt-10"><p class="body-copy">Konten sedang menunggu artefak sumber yang dapat diverifikasi.</p></div>';
+  }
+  function donutHydro() {
+    var r = 54, c = 2 * Math.PI * r, hid = c * 0.9905;
+    return '<div style="position:relative;width:124px;height:124px;flex-shrink:0"><svg viewBox="0 0 140 140" style="width:124px;height:124px;transform:rotate(-90deg)"><circle cx="70" cy="70" r="54" fill="none" stroke="#173541" stroke-width="15"></circle><circle cx="70" cy="70" r="54" fill="none" stroke="#16B8AA" stroke-width="15" stroke-dasharray="' + hid.toFixed(1) + ' ' + c.toFixed(1) + '"></circle></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><strong style="font-family:\'IBM Plex Mono\',monospace;color:#69D9D1;font-size:20px;line-height:1">99,05%</strong><span style="font-size:9.5px;color:#94A3B8;letter-spacing:.12em;margin-top:5px">HIDRO 49.765</span></div></div>';
+  }
+  function researchLogBars(rows) {
+    var max = 0; rows.forEach(function (r) { if (r.v > max) max = r.v; });
+    var lm = Math.log10(max + 1);
+    return '<div class="mini-title" style="margin-bottom:4px">Akumulasi indikator historis 2010–2024 · skala log10</div><p class="muted" style="font-size:13px">Satuan dan definisi berbeda antarindikator — batang hanya membantu membaca besaran; nilai eksak pada kolom kanan. Indikator tidak dijumlahkan.</p>' + rows.map(function (r) {
+      var w = Math.max(2.5, (Math.log10(r.v + 1) / lm) * 100);
+      return '<div class="logbar-row"><span>' + r.k + '</span><div class="logbar-track"><div class="logbar-fill" style="width:' + w.toFixed(1) + '%"></div></div><span style="font-family:\'IBM Plex Mono\',monospace;color:#69D9D1">' + fmt(r.v) + ' <span style="color:#94A3B8;font-size:12px">' + r.unit + '</span></span></div>';
+    }).join('');
+  }
+  function provinceHeatmap() {
+    function val(list, name) { for (var i = 0; i < list.length; i++) if (list[i][0] === name) return list[i][1]; return null; }
+    function mx(list) { var m = 0; list.forEach(function (x) { if (x[1] > m) m = x[1]; }); return m; }
+    var names = ['Jawa Barat', 'Jawa Tengah', 'Jawa Timur', 'Aceh', 'Sumatera Utara', 'Sumatera Selatan', 'Sumatera Barat', 'Kalimantan Timur', 'Kalimantan Selatan', 'Sulawesi Selatan'];
+    var mA = mx(PROV_A), mB = mx(PROV_B), mC = mx(PROV_C);
+    function cell(v, m) {
+      if (v === null || v === undefined) return '<td style="background:rgba(49,74,90,.35);color:#94A3B8">—</td>';
+      var ratio = v / m, alpha = (0.14 + 0.8 * ratio).toFixed(2);
+      return '<td style="background:rgba(22,184,170,' + alpha + ');color:' + (ratio > 0.5 ? '#08151D' : '#D6DDD9') + ';font-family:\'IBM Plex Mono\',monospace;font-weight:600">' + fmt(v, v % 1 ? 2 : 0) + '</td>';
+    }
+    return '<div class="mini-title">Heatmap provinsi teratas — dua periode rerata + frekuensi hidro 2025</div><table class="heat mt-3"><thead><tr><th style="text-align:left;color:#69D9D1;font-family:\'IBM Plex Mono\',monospace;font-size:12px">PROVINSI</th><th style="color:#69D9D1;font-family:\'IBM Plex Mono\',monospace;font-size:12px">RERATA 2010–2019 /TH</th><th style="color:#69D9D1;font-family:\'IBM Plex Mono\',monospace;font-size:12px">RERATA 2020–2025 /TH</th><th style="color:#69D9D1;font-family:\'IBM Plex Mono\',monospace;font-size:12px">HIDRO 2025</th></tr></thead><tbody>' + names.map(function (nm) {
+      return '<tr><td style="text-align:left;background:rgba(8,21,29,.55);color:#D6DDD9">' + nm + '</td>' + cell(val(PROV_A, nm), mA) + cell(val(PROV_B, nm), mB) + cell(val(PROV_C, nm), mC) + '</tr>';
+    }).join('') + '</tbody></table><p class="muted" style="font-size:12.5px;margin-top:8px">Warna dinormalisasi per kolom (kolom 2025 adalah jumlah kejadian setahun, bukan rerata). Sumber: PROV_A/B/C — Tabel 4.26–4.27.</p>';
+  }
+  function referencesHTML() {
+    var col1 = [
+      'Alexakis, T., Adamopoulou, E., Peppes, N., Daskalakis, E., &amp; Ntouskas, G. (2025). Evaluating data quality: Comparative insights on standards, methodologies, and modern software tools. <i>Electronics</i>, <i>14</i>(15), Article 3038. https://doi.org/10.3390/electronics14153038',
+      'Anggara, Y. Y., Hidayatulloh, R. S., Khotimah, N., Hadi, B. S., &amp; Purwantara, S. (2026). A regime-aware deep learning for long-term hydrometeorological disaster forecasting (2008–2029): A PELT-LSTM framework applied to Indonesia. <i>Jurnal Geografi</i>, <i>23</i>(1). https://doi.org/10.15294/jg.v23i1.49495',
+      'Badan Nasional Penanggulangan Bencana. (2023a). <i>Peraturan Badan Nasional Penanggulangan Bencana Nomor 1 Tahun 2023 tentang Satu Data Bencana</i>. https://jdih.bnpb.go.id/dokumen/Peraturan/perban-nomor-1-tahun-2023',
+      'Badan Nasional Penanggulangan Bencana. (2023b). <i>Petunjuk Pelaksanaan Nomor 7 Tahun 2023 tentang Standar Data Kejadian dan Dampak Bencana</i>. https://jdih.bnpb.go.id/dokumen/Peraturan/juknis-nomor-7-tahun-2023',
+      'Badan Nasional Penanggulangan Bencana. (2024). <i>Data Bencana Indonesia 2023</i> (Vol. 3, Tahun 2024). Pusat Data Informasi dan Komunikasi Kebencanaan. ISSN 2830-635X.',
+      'Badan Nasional Penanggulangan Bencana. (2024–2026). <i>Buletin Info Bencana</i> [34 edisi bulanan: Januari 2024–Oktober 2026]. https://bnpb.go.id/',
+      'Badan Nasional Penanggulangan Bencana. (2025a). <i>Data Bencana Indonesia 2024</i> (Vol. 3, Tahun 2025). Pusat Data Informasi dan Komunikasi Kebencanaan. ISSN 2830-635X.',
+      'Badan Nasional Penanggulangan Bencana. (2025b). <i>Data bencana Indonesia</i> [Kompilasi dataset historis; versi dan URL individual belum terdokumentasi]. Portal Satu Data Bencana Indonesia. https://data.bnpb.go.id/',
+      'Badan Nasional Penanggulangan Bencana. (2026a). <i>Data Bencana (1)(1).xlsx</i> [Snapshot catatan 1 Januari–12 November 2026; berkas penelitian].',
+      'Badan Nasional Penanggulangan Bencana. (2026b). <i>Kompilasi data kejadian dan dampak bencana tahun 2025</i> [Dataset penelitian; URL individual belum terdokumentasi]. Portal Satu Data Bencana Indonesia. https://data.bnpb.go.id/',
+      'Badan Nasional Penanggulangan Bencana. (t.t.-a). <i>Data dan Informasi Bencana Indonesia (DIBI)</i>. https://dibi.bnpb.go.id/',
+      'Badan Nasional Penanggulangan Bencana. (t.t.-b). <i>Portal data BNPB</i> [Dataset statistik historis dan metadata]. https://data.bnpb.go.id/'
+    ];
+    var col2 = [
+      'Géron, A. (2022). <i>Hands-on machine learning with Scikit-Learn, Keras, and TensorFlow</i> (3rd ed.). O’Reilly Media. https://www.oreilly.com/library/view/hands-on-machine-learning/9781098125967/',
+      'Hewamalage, H., Ackermann, K., &amp; Bergmeir, C. (2023). Forecast evaluation for data scientists: Common pitfalls and best practices. <i>Data Mining and Knowledge Discovery</i>, <i>37</i>(2), 788–832. https://doi.org/10.1007/s10618-022-00894-5',
+      'Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <i>Forecasting: Principles and practice</i> (3rd ed.). OTexts. https://otexts.com/fpp3/',
+      'Jones, R. L., Guha-Sapir, D., &amp; Tubeuf, S. (2022). Human and economic impacts of natural disasters: Can we trust the global data? <i>Scientific Data</i>, <i>9</i>, Article 572. https://doi.org/10.1038/s41597-022-01667-x',
+      'Jones, R. L., Kharb, A., &amp; Tubeuf, S. (2023). The untold story of missing data in disaster research: A systematic review of the empirical literature utilising the Emergency Events Database (EM-DAT). <i>Environmental Research Letters</i>, <i>18</i>(10), 103006. https://doi.org/10.1088/1748-9326/acfd42',
+      'McKinney, W. (2022). <i>Python for data analysis: Data wrangling with pandas, NumPy, and Jupyter</i> (3rd ed.). O’Reilly Media. https://wesmckinney.com/book/',
+      'Meisenbacher, S., Turowski, M., Phipps, K., Rätz, M., Müller, D., Hagenmeyer, V., &amp; Mikut, R. (2022). Review of automated time series forecasting pipelines. <i>WIREs Data Mining and Knowledge Discovery</i>, <i>12</i>(6), e1475. https://doi.org/10.1002/widm.1475',
+      'Miller, R., Whelan, H., Chrubasik, M., Whittaker, D., Duncan, P., &amp; Gregório, J. (2024). A framework for current and new data quality dimensions: An overview. <i>Data</i>, <i>9</i>(12), Article 151. https://doi.org/10.3390/data9120151',
+      'Ramadhan, R., Hanif, M., Marzuki, M., Hashiguchi, H., Harjupa, W., &amp; Yusnaini, H. (2026). Spatio-temporal variability of hydrometeorological disasters in Indonesia based on national disaster risk management data. <i>International Journal of Disaster Risk Reduction</i>, <i>143</i>, Article 106256. https://doi.org/10.1016/j.ijdrr.2026.106256',
+      'Strøm, E., &amp; Gundersen, O. E. (2024). Performance metrics for multi-step forecasting measuring win-loss, seasonal variance and forecast stability: An empirical study. <i>Applied Intelligence</i>, <i>54</i>, 10490–10515. https://doi.org/10.1007/s10489-024-05715-4',
+      'Trializa, V., &amp; Hasan, F. N. (2026). A Tableau-based business intelligence dashboard for multidimensional analysis of natural disaster impacts in Indonesia. <i>Journal of Computers and Digital Business</i>, <i>5</i>(3), 287–299. https://doi.org/10.56427/jcbd.v5i3.1040',
+      'Tumini, Nurhayati, N. E., &amp; Zaharuddin. (2025). Implementasi business intelligence dalam visualisasi data bencana banjir di Indonesia. <i>Jurnal Informasi dan Komputer</i>, <i>13</i>(2), 54–60. https://doi.org/10.35959/jik.v13i02.756'
+    ];
+    function col(arr) { return arr.map(function (x) { return '<p>' + x + '</p>'; }).join(''); }
+    return '<div class="grid grid-cols-2 gap-5 mt-6"><div class="card ref-list" style="padding:20px 22px">' + col(col1) + '</div><div class="card ref-list" style="padding:20px 22px">' + col(col2) + '</div></div><p class="source-note">Format APA 7: penulis lengkap, tahun dalam kurung, judul terbit miring, volume miring. Disalin dari DAFTAR PUSTAKA proposal.</p>';
+  }
+  function theoryCallout(s) {
+    var nb = s.notebook ? s.notebook[0] : null;
+    var byNb = {
+      '01': ['Provenance berkas — nama file, versi unduhan, dan checksum SHA-256 — menjaga ketertelusuran sumber sebelum analisis dimulai.', '(Badan Nasional Penanggulangan Bencana [BNPB], 2023a; Miller et al., 2024)'],
+      '02': ['Ekstraksi teks dari PDF harus menyimpan bukti konteks kalimatnya agar angka tidak terlepas dari sumber dan halaman asalnya.', '(McKinney, 2022)'],
+      '03': ['Dimensi kualitas data yang lazim diperiksa: kelengkapan, konsistensi, validitas tipe, dan keunikan kunci kombinasi.', '(Miller et al., 2024; Alexakis et al., 2025)'],
+      '04': ['Pembersihan yang baik meninggalkan jejak perubahan before→after; string kosong diperlakukan sebagai missing (NA), bukan nol.', '(Alexakis et al., 2025)'],
+      '05': ['Format panjang/tidy (satu baris per observasi: tahun × jenis × nilai) memudahkan agregasi tanpa mengubah nilai asal.', '(McKinney, 2022)'],
+      '06': ['Analisis spasial pada agregasi provinsi bersifat deskriptif; jumlah kejadian suatu wilayah bukan ukuran risiko wilayah itu.', '(Ramadhan et al., 2026)'],
+      '07': ['Agregasi SQL harus dilakukan pada granularitas (grain) yang jelas untuk mencegah penggandaan nilai antar-tabel.', '(McKinney, 2022; BNPB, 2023b)']
+    };
+    var byType = {
+      framework: ['Data Analytics mengubah data mentah menjadi informasi untuk menjawab pertanyaan; dashboard adalah saluran komunikasi temuan, bukan pengganti proses validasi.', '(Tumini et al., 2025; Trializa & Hasan, 2026)'],
+      design: ['Analitik deskriptif menjawab “apa yang terjadi”, analitik prediktif mengestimasi “apa yang mungkin terjadi” — keduanya tidak otomatis membuktikan sebab.', '(Hyndman & Athanasopoulos, 2021)'],
+      workflow: ['Alur yang terdokumentasi dan dapat diulang (reproducible) memungkinkan setiap angka grafik ditelusuri kembali ke sumber dan transformasinya.', '(McKinney, 2022)'],
+      sources: ['Tata kelola Satu Data Bencana menekankan metadata, standar data kejadian–dampak, dan interoperabilitas antar-sumber.', '(BNPB, 2023a, 2023b)'],
+      technology: ['Pandas menangani wrangling tabel; scikit-learn menyediakan LinearRegression yang dipakai untuk regresi tren.', '(McKinney, 2022; Géron, 2022)'],
+      notebook: ['Setiap notebook menyimpan artefak CSV/JSON agar tahap berikutnya tidak bergantung pada ingatan peneliti.', '(McKinney, 2022)'],
+      eda: ['EDA mengeksplorasi pola untuk merumuskan dugaan lanjutan; pola yang terlihat belum membuktikan hubungan sebab-akibat.', '(Ramadhan et al., 2026)'],
+      timeseries: ['Dengan hanya 16 observasi tahunan, evaluasi harus kronologis dan model dijaga tetap sederhana agar dapat dinilai secara andal.', '(Meisenbacher et al., 2022; Hewamalage et al., 2023)'],
+      evaluation: ['Walk-forward validation melatih ulang secara kronologis; MAE, RMSE, Bias, dan WAPE membaca residu dari sudut yang berbeda sehingga dipilih bersama, bukan satu angka saja.', '(Hyndman & Athanasopoulos, 2021; Strøm & Gundersen, 2024)'],
+      forecast: ['Hasil refit adalah estimasi titik (point forecast). MAE/RMSE historis bukan interval prediksi dan bukan jaminan kejadian aktual.', '(Hyndman & Athanasopoulos, 2021; Hewamalage et al., 2023)'],
+      actual: ['Kepercayaan pada data bencana bergantung pada kelengkapan pelaporan dan status verifikasi; baris sumber belum tentu kejadian unik.', '(Jones et al., 2022, 2023)'],
+      validation: ['Kontrol numerik internal memeriksa konsistensi keluaran pipeline; statusnya berbeda dari pengujian fungsional aplikasi yang independen.', '(Alexakis et al., 2025; Miller et al., 2024)'],
+      summary: ['Proporsi 99,05% adalah komposisi kejadian yang tercatat dalam kompilasi dataset — bukan probabilitas bahaya per wilayah.', '(BNPB, 2025a; Ramadhan et al., 2026)'],
+      audit: ['Selisih agregasi dilaporkan sebagai temuan audit; angka sumber tidak diubah hanya demi membuat antarsumber tampak sama.', '(Miller et al., 2024; BNPB, 2023a)'],
+      temporal: ['Grafik garis membaca fluktuasi deret waktu; perubahan cakupan/pencatatan dapat ikut memengaruhi pola yang terlihat.', '(Hyndman & Athanasopoulos, 2021)'],
+      categories: ['Komposisi jenis bencana adalah distribusi kejadian tercatat — terpisah dari besar dampak per kejadian.', '(Trializa & Hasan, 2026)'],
+      spatial: ['Variabilitas ruang–waktu dibaca pada agregasi provinsi yang tersedia, bukan pemodelan titik kejadian atau risiko.', '(Ramadhan et al., 2026)'],
+      impact: ['Indikator dampak memiliki definisi dan satuan berbeda (orang, rumah, unit) sehingga tidak dijumlahkan menjadi satu skor.', '(Jones et al., 2022; BNPB, 2026b)'],
+      holdout: ['Holdout menguji model pada periode yang tidak dipakai melatih; satu titik uji memberi bukti yang terbatas sehingga dibaca bersama walk-forward.', '(Hewamalage et al., 2023)'],
+      integration: ['Dashboard business intelligence mengomunikasikan analisis multidimensi dengan penanda periode, sumber, dan status data yang eksplisit.', '(Trializa & Hasan, 2026; Tumini et al., 2025)'],
+      demo: ['Demonstrasi yang bertanggung jawab memisahkan data historis, snapshot sementara, dan proyeksi agar ketiganya tidak tertukar.', '(Trializa & Hasan, 2026)'],
+      limits: ['Data hilang (missing) bukan berarti kejadian nol; keterbatasan pelaporan membatasi kekuatan kesimpulan.', '(Jones et al., 2023)'],
+      conclusion: ['Kesimpulan yang baik menjawab rumusan masalah secara proporsional terhadap bukti, sekaligus menyatakan batasnya.', '(Hewamalage et al., 2023; Miller et al., 2024)'],
+      references: ['Sitasi pada slide ini merujuk ke daftar berikut sesuai gaya APA edisi ke-7.', ('' )]
+    };
+    var e = (nb && byNb[nb]) || byType[s.type];
+    if (!e) return '';
+    return '<div class="theory-callout"><span class="material-symbols-outlined" style="color:#16B8AA;font-size:26px;flex-shrink:0">school</span><div><span class="mini-title">Landasan singkat</span><p>' + e[0] + ' <span class="cite">' + e[1] + '</span></p></div></div>';
+  }
+  function researchExtras(s) {
+    var t = s.type;
+    if (t === 'workflow') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Rincian 16 tahap sesuai BAB III</div><p class="body-copy mt-2" style="font-size:16px;line-height:1.7">1 Identifikasi masalah &amp; literatur → 2 Tujuan &amp; batasan → 3 Pengumpulan data → 4 Pemahaman &amp; ekstraksi → 5 Kualitas &amp; rekonsiliasi → 6 Pembersihan &amp; transformasi → 7 Geospasial &amp; SQL → 8 EDA → 9 Persiapan deret waktu → 10 Pengembangan model → 11 Evaluasi &amp; pemilihan → 12 Refit &amp; proyeksi 2026 → 13 Validasi &amp; ekspor → 14 Implementasi dashboard → 15 Pengujian dashboard → 16 Interpretasi &amp; rekomendasi</p></div>';
+    if (t === 'sources') return '<div class="chip-row"><span class="chip"><b>57</b> berkas sumber</span><span class="chip"><b>16</b> CSV</span><span class="chip"><b>37</b> PDF (termasuk 34 buletin)</span><span class="chip"><b>2</b> GeoJSON</span><span class="chip"><b>1</b> Excel</span><span class="chip"><b>1</b> infografis</span><span class="chip">SHA-256 per berkas</span></div>';
+    if (t === 'technology') return '<div class="flex gap-4 mt-6"><div class="flow-node" style="padding:16px"><div class="mini-title">1 · Sumber</div><p class="body-copy mt-2" style="font-size:16px">BNPB: CSV, PDF, GeoJSON, Excel</p></div><div class="flow-arrow">→</div><div class="flow-node" style="padding:16px"><div class="mini-title">2 · Notebook 01–13</div><p class="body-copy mt-2" style="font-size:16px">Python · Pandas · SQL · Shapely · Colab</p></div><div class="flow-arrow">→</div><div class="flow-node" style="padding:16px"><div class="mini-title">3 · Dataset final</div><p class="body-copy mt-2" style="font-size:16px">CSV + bencanalens.db (SQLite) + manifest</p></div><div class="flow-arrow">→</div><div class="flow-node" style="padding:16px"><div class="mini-title">4 · Dashboard</div><p class="body-copy mt-2" style="font-size:16px">Web interaktif (Vercel)</p></div></div>';
+    if (t === 'framework') return '<div class="chip-row"><span class="chip"><b>50.242</b> kejadian historis</span><span class="chip"><b>49.765</b> hidrometeorologi (99,05%)</span><span class="chip"><b>13</b> notebook</span><span class="chip"><b>16</b> observasi tahunan untuk model</span><span class="chip">Bukan sistem peringatan dini</span></div>';
+    if (t === 'design') return '<div class="chip-row"><span class="chip">Bukan bukti kausal</span><span class="chip">Bukan peta risiko</span><span class="chip">Bukan peringatan dini</span><span class="chip">Fakta, interpretasi, dan batas disajikan terpisah</span></div>';
+    if (t === 'notebook') {
+      var art = {
+        '01': ['source_inventory.csv', 'data_dictionary.csv', 'all_source_inventory.csv — 57 berkas'],
+        '02': ['monthly_candidates_v2.csv — 34 kandidat', 'eligible_for_model = False'],
+        '03': ['data_quality_report.csv', 'dibi_fraction_audit.csv', 'official_metadata.csv'],
+        '04': ['*_clean.csv per peran', 'cleaning_log.csv (before → after)'],
+        '05': ['national_type.csv', 'province_year.csv', 'impact.csv', 'facts.csv'],
+        '06': ['geo_audit.csv', 'province_candidate.geojson', 'audit/Validasi_Lanjutan'],
+        '07': ['bencanalens.db (SQLite)', 'analysis_queries.sql', 'annual_summary_2010_2025.csv', 'reconciliation.csv'],
+        '08': ['annual_eda.csv (yoy_pct)', 'province_heatmap.csv', 'impact_summary.csv', 'grafik PNG per variabel'],
+        '09': ['hydrometeorological_timeseries.csv', 'development_series.csv', 'holdout_2025.csv', 'validation_config.json'],
+        '10': ['walk_forward_results.csv — 27 baris', 'model_metrics.csv', 'selected_model.json: MAE terendah', 'holdout_results.csv'],
+        '11': ['forecast_2026.csv', 'model_metadata.json (n=16)', 'forecast_2026.png'],
+        '12': ['actual_2026_month.csv', 'actual_2026_province.csv', 'actual_2026_type.csv', 'actual_2026_combined.csv', 'actual_vs_infographic.csv'],
+        '13': ['validation_report.csv — semua MATCH', 'data_manifest.json (SHA-256)', 'usage_policy.json', 'data/final/']
+      }[s.notebook[0]] || [];
+      return '<div class="chip-row"><span class="mini-title" style="align-self:center">Artefak keluaran</span>' + art.map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('') + '</div>';
+    }
+    if (t === 'eda') return '<div class="card mt-6 flex items-center gap-7" style="padding:20px 24px">' + donutHydro() + '<div><div class="mini-title">Dua lensa pertama EDA</div><p class="body-copy mt-2" style="font-size:17px">Kategori terbesar: <b>banjir 17.048</b> dan <b>cuaca ekstrem 14.114</b> kejadian. Rerata 2020–2025 tertinggi: <b>Jawa Barat 835,33/tahun</b>, diikuti Jawa Tengah 554,33/tahun.</p><p class="muted mt-2" style="font-size:14px">Donut: proporsi hidrometeorologi dari kompilasi historis.</p></div></div>';
+    if (t === 'timeseries') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Pembagian seri untuk validasi (validation_config.json)</div><div style="display:flex;height:46px;border-radius:8px;overflow:hidden;margin-top:12px"><div style="width:93.75%;background:#16B8AA;color:#08151D;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px">Pengembangan 2010–2024 · walk-forward 2016–2024</div><div style="width:6.25%;background:#ECA653;color:#08151D;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">2025</div></div><p class="muted" style="font-size:13.5px;margin-top:10px">Segmen amber = holdout 2025 (1 observasi, dikunci terpisah). Proyeksi 2026 berada di luar seri historis; kriteria pemilihan: MAE terendah, tie-break RMSE.</p></div>';
+    if (t === 'evaluation') return '<div class="gloss-grid">' +
+      '<div class="gloss"><div class="mini-title">MAE</div><p style="font-size:14.5px;color:#D6DDD9;margin-top:6px;line-height:1.45">Rata-rata besarnya galat. Makin kecil makin baik; satuannya kejadian.</p><div class="formula">mean(|error|)</div></div>' +
+      '<div class="gloss"><div class="mini-title">RMSE</div><p style="font-size:14.5px;color:#D6DDD9;margin-top:6px;line-height:1.45">Akar rata-rata galat kuadrat — galat besar dihukum lebih berat.</p><div class="formula">sqrt(mean(error²))</div></div>' +
+      '<div class="gloss"><div class="mini-title">Bias</div><p style="font-size:14.5px;color:#D6DDD9;margin-top:6px;line-height:1.45">Rata-rata galat bertanda. Negatif = model cenderung terlalu rendah.</p><div class="formula">mean(error)</div></div>' +
+      '<div class="gloss"><div class="mini-title">WAPE</div><p style="font-size:14.5px;color:#D6DDD9;margin-top:6px;line-height:1.45">Galat absolut sebagai persen dari total aktual — mudah dibandingkan antar-skala.</p><div class="formula">100 × Σ|error| / Σ|aktual|</div></div></div>' +
+      '<p class="muted" style="font-size:13px;margin-top:9px">error = prediksi − aktual, persis seperti pada kode Notebook 10: <span style="font-family:\'JetBrains Mono\',monospace;color:#A6EEE8">MAE=g.error.abs().mean()</span>. (Hyndman &amp; Athanasopoulos, 2021; Hewamalage et al., 2023)</p>';
+    if (t === 'forecast') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Perbandingan proyeksi 2026 ketiga model (forecast_2026.csv)</div><table class="r-table mt-2"><thead><tr><th>Model</th><th>Proyeksi 2026 (kejadian)</th><th>Status</th></tr></thead><tbody>' + ['Regresi Linear Tren', 'Naive Forecast', 'SMA(3)'].map(function (m) { return '<tr><td>' + m + '</td><td style="font-family:\'IBM Plex Mono\',monospace;color:#69D9D1">' + fmt(METRICS[m].proj, 2) + '</td><td>' + (m === 'Regresi Linear Tren' ? '<span style="color:#16B8AA">TERPILIH — MAE terendah</span>' : 'pembanding') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    if (t === 'actual') {
+      var snap = [['Meninggal', 429], ['Hilang', 21], ['Terluka', 3281], ['Rumah rusak', 158432], ['Rumah terendam', 554710], ['Fasum rusak', 8157]];
+      return '<div class="mini-title" style="margin-top:20px">Dampak yang tercatat pada snapshot 2026 — jumlah catatan indikator, bukan kejadian unik</div><div class="grid grid-cols-6 gap-3 mt-3">' + snap.map(function (x) { return '<div class="card" style="padding:14px 16px"><div style="font-family:\'IBM Plex Mono\',monospace;color:#69D9D1;font-size:27px;line-height:1">' + fmt(x[1]) + '</div><p class="muted" style="font-size:13px;margin-top:7px">' + x[0] + ' tercatat</p></div>'; }).join('') + '</div><div class="chip-row"><span class="chip"><b>12</b> kelompok kandidat · <b>24</b> baris perlu pemeriksaan identitas</span><span class="chip">rows_removed = <b>0</b> — tidak ada baris dihapus otomatis</span></div>';
+    }
+    if (t === 'validation') {
+      var chk = [['historical_years', '16'], ['total_events', '50.242'], ['hydro_events', '49.765'], ['backtest_rows', '27'], ['linear_forecast', '5.182,825'], ['linear_MAE', '1.012,85'], ['actual_rows', '2.414'], ['actual_hydro', '2.362'], ['candidate_groups', '12'], ['rows_removed', '0']];
+      var rows = '';
+      for (var i = 0; i < chk.length; i += 2) {
+        rows += '<tr><td style="font-family:\'IBM Plex Mono\',monospace;font-size:13.5px">' + chk[i][0] + '</td><td style="font-family:\'IBM Plex Mono\',monospace;color:#69D9D1">' + chk[i][1] + ' <span style="color:#16B8AA;font-size:12px">MATCH</span></td><td style="font-family:\'IBM Plex Mono\',monospace;font-size:13.5px">' + (chk[i + 1] ? chk[i + 1][0] : '') + '</td><td style="font-family:\'IBM Plex Mono\',monospace;color:#69D9D1">' + (chk[i + 1] ? chk[i + 1][1] + ' <span style="color:#16B8AA;font-size:12px">MATCH</span>' : '') + '</td></tr>';
+      }
+      return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Checklist kontrol numerik Notebook 13 — observed vs reference</div><table class="r-table mt-2"><tbody>' + rows + '</tbody></table><p class="muted" style="font-size:13px;margin-top:8px">Ekspor hanya berlanjut bila semua status MATCH; manifest SHA-256 dibuat setelahnya.</p></div>';
+    }
+    if (t === 'summary') return '<div class="card mt-6" style="padding:20px 24px"><div class="mini-title">Jelajahi per tahun — klik tahun untuk membaca nilai aktualnya</div><div class="chip-row" id="year-btns">' + ANNUAL.map(function (x) { return '<button type="button" class="chip" data-year-btn="' + x.y + '">' + x.y + '</button>'; }).join('') + '</div><p id="research-year-detail" class="body-copy mt-4" style="font-size:18px">Klik tahun: tampil total kejadian, kejadian hidrometeorologi, dan perubahan terhadap tahun sebelumnya — dihitung langsung dari seri ANNUAL 2010–2025.</p></div>';
+    if (t === 'audit') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Selisih nasional − provinsi terbesar (RECON)</div><div class="chip-row">' + [['2018', '−10'], ['2019', '−8'], ['2023', '−5'], ['2022', '−4'], ['2011', '−3'], ['2014', '−3'], ['2024', '−3']].map(function (x) { return '<span class="chip"><b>' + x[0] + '</b> ' + x[1] + ' kejadian</span>'; }).join('') + '<span class="chip">Total 16 tahun: <b>−46</b> (50.242 vs 50.288)</span></div></div>';
+    if (t === 'temporal') return '<div class="chip-row">' + ANNUAL.slice(9).map(function (x, i, arr) { var prev = ANNUAL[9 + i - 1]; var yoy = prev ? ((x.total - prev.total) / prev.total) * 100 : 0; return '<span class="chip"><b>' + x.y + '</b> ' + fmt(x.total) + (prev ? ' · ' + (yoy >= 0 ? '+' : '') + fmt(yoy, 1) + '%' : '') + '</span>'; }).join('') + '</div>';
+    if (t === 'categories') return '<div class="card mt-5 flex items-center gap-7" style="padding:20px 24px">' + donutHydro() + '<div><div class="mini-title">Konsentrasi komposisi</div><p class="body-copy mt-2" style="font-size:17px">Banjir + cuaca ekstrem = <b>31.162 kejadian (62,02%)</b>. Tiga kategori non-hidro hanya <b>477 kejadian</b>. Donut menunjukkan hidro vs non-hidro dari total historis.</p></div></div>';
+    if (t === 'spatial') return '<div class="chip-row"><button type="button" class="chip" data-prov-scope="a">Rerata 2010–2019</button><button type="button" class="chip" data-prov-scope="b">Rerata 2020–2025</button><button type="button" class="chip" data-prov-scope="c">Hidro 2025</button><span class="muted" style="font-size:13px;align-self:center">Klik untuk mengganti grafik batang di atas.</span></div><div class="card mt-4" style="padding:18px 22px">' + provinceHeatmap() + '</div>';
+    if (t === 'impact') return '<div class="chip-row"><span class="chip">2025: <b>1.666</b> meninggal</span><span class="chip"><b>10.955.315</b> terdampak</span><span class="chip"><b>1.154.803</b> pengungsi</span><span class="chip"><b>281.199</b> rumah rusak</span><span class="chip">Kosong ≠ nol · tidak diimputasi</span></div>';
+    if (t === 'holdout') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Galat absolut holdout 2025 vs MAE walk-forward</div><table class="r-table mt-2"><thead><tr><th>Model</th><th>Galat absolut holdout 2025</th><th>MAE walk-forward 2016–2024</th></tr></thead><tbody>' + ['Regresi Linear Tren', 'SMA(3)', 'Naive Forecast'].map(function (m) { return '<tr><td>' + m + '</td><td style="font-family:\'IBM Plex Mono\',monospace;color:#69D9D1">' + fmt(METRICS[m].holdout, 2) + '</td><td style="font-family:\'IBM Plex Mono\',monospace">' + fmt(METRICS[m].mae, 2) + '</td></tr>'; }).join('') + '</tbody></table><p class="muted" style="font-size:13px;margin-top:8px">Aktual hidro 2025 = 4.691. Holdout dibaca terpisah dari metrik walk-forward; urutan terbaik pada holdout konsisten dengan pilihan model.</p></div>';
+    if (t === 'integration') return '<div class="chip-row">' + [['Login', 'autentikasi lokal'], ['Overview', 'ringkasan KPI'], ['Historical Analysis', 'tren & matriks'], ['Monthly Trends', '34 edisi kandidat'], ['Spatial Analysis', 'provinsi'], ['Impact Analysis', 'indikator terpisah'], ['Forecasting', '3 model + proyeksi'], ['Actual 2026', 'snapshot sementara'], ['Data Quality', 'audit & konflik']].map(function (x) { return '<span class="chip"><b>' + x[0] + '</b> — ' + x[1] + '</span>'; }).join('') + '</div>';
+    if (t === 'demo') return '<div class="card mt-5 flex items-center gap-7" style="padding:20px 24px"><div style="width:150px;height:150px;flex-shrink:0;border:2px dashed rgba(236,166,83,.7);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#ECA653"><span class="material-symbols-outlined" style="font-size:40px">qr_code_2</span><span style="font-size:12px;text-align:center;padding:0 10px">QR CODE — buat dari URL dashboard, lalu letakkan gambarnya di kotak ini</span></div><div><div class="mini-title">Urutan demonstrasi (±5 menit)</div><p class="body-copy mt-2" style="font-size:16.5px;line-height:1.6">1 Overview — bedakan historis, snapshot, proyeksi &nbsp;·&nbsp; 2 Historical — filter tahun &amp; jenis &nbsp;·&nbsp; 3 Spatial — frekuensi ≠ risiko &nbsp;·&nbsp; 4 Impact — indikator tak dijumlahkan &nbsp;·&nbsp; 5 Forecasting — 3 model &amp; batas klaim &nbsp;·&nbsp; 6 Actual 2026 &amp; Data Quality — status verifikasi</p></div></div>';
+    if (t === 'limits') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Antisipasi pertanyaan — jawaban singkat berbasis bukti</div><p style="font-size:15.5px;color:#D6DDD9;line-height:1.6;margin-top:10px"><b style="color:#69D9D1">Mengapa Regresi Linear Tren?</b> MAE walk-forward terendah (1.012,85 vs Naive 1.038,56) — keunggulan terbatas, dinyatakan apa adanya. &nbsp;<b style="color:#69D9D1">Mengapa 2026 tidak masuk model?</b> Snapshot parsial 1 Jan–12 Nov dengan 12 kelompok kandidat duplikasi. &nbsp;<b style="color:#69D9D1">Bolehkah provinsi terbanyak disebut paling rawan?</b> Tidak — tanpa paparan, kerentanan, dan standardisasi, yang terbaca adalah frekuensi tercatat.</p></div>';
+    if (t === 'conclusion') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Jawaban atas kelima rumusan masalah</div><p style="font-size:15.5px;color:#D6DDD9;line-height:1.65;margin-top:9px"><b style="color:#69D9D1">1 Pola historis</b> — fluktuatif 2010–2025 (1.619–5.402/tahun), terpusat di Jawa pada periode awal lalu menyebar. <b style="color:#69D9D1">2 Dampak</b> — dibaca per indikator; 2025: 1.666 meninggal, 10.955.315 terdampak, 1.154.803 pengungsi. <b style="color:#69D9D1">3 Audit</b> — selisih nasional–provinsi −46 dan kandidat 2026 tidak dihapus otomatis. <b style="color:#69D9D1">4 Model</b> — Regresi Linear Tren, proyeksi 2026 ≈ 5.183 sebagai estimasi titik. <b style="color:#69D9D1">5 Dashboard</b> — memisahkan historis, snapshot sementara, dan proyeksi beserta statusnya.</p></div>';
+    return '';
+  }
+  function buildResearchSlides() {
+    var host = $('#research-slides-host');
+    RESEARCH_SLIDES.forEach(function (s) {
+      var section = document.createElement('section');
+      section.id = 'scene-research-' + s.n;
+      section.className = 'scene research-slide absolute inset-0 z-50 flex flex-col px-20 py-14 opacity-0';
+      section.innerHTML = '<header class="slide-header flex items-end justify-between shrink-0"><div><div class="eyebrow">' + s.n + ' • ' + s.label + '</div><h2 class="slide-title">' + s.title + '</h2><p class="slide-subtitle">' + s.sub + '</p></div><div class="text-right"><div class="font-numeric text-mono-md text-data-teal">' + String(s.n).padStart(2, '0') + ' / 41</div><div class="font-numeric text-mono-sm text-dark-on-surface-variant mt-2">BENCANALENS INDONESIA</div></div></header><div class="flex-1 min-h-0">' + renderResearchBody(s) + researchExtras(s) + researchRibbon(s.type) + theoryCallout(s) + '</div><footer class="source-note shrink-0">Sumber / status: ' + (s.source || 'lihat artefak notebook') + '</footer>';
+      host.appendChild(section);
+    });
+  }
+  function activateResearchSlide(s) {
+    if (!s) return;
+    if (s.type === 'temporal' || s.type === 'timeseries') lineChart($('#research-chart-' + s.type), { labels: ANNUAL.map(function (x) { return x.y; }), series: [{ name: 'Seluruh jenis', color: '#ECA653', data: ANNUAL.map(function (x) { return x.total; }), fill: true, dots: true }, { name: 'Hidrometeorologi', color: '#16B8AA', data: ANNUAL.map(function (x) { return x.hydro; }), dots: true }], max: 6000 });
+    if (s.type === 'categories') hbarChart($('#research-chart-categories'), CATEGORIES.map(function (x) { return { label: x.name, v: x.v, color: x.hydro ? '#16B8AA' : '#5B8FB9', extra: fmt(x.p, 2) + '%' }; }), { padL: 210 });
+    if (s.type === 'spatial') hbarChart($('#research-chart-spatial'), PROV_B.map(function (x) { return { label: x[0], v: x[1], color: '#16B8AA', extra: 'rerata kejadian/tahun, 2020–2025' }; }), { padL: 185, fmt: function (x) { return fmt(x, 2); } });
+    if (s.type === 'impact') { var ic = $('#research-chart-impact'); if (ic) ic.innerHTML = researchLogBars(IMPACT_HIST); }
+    if (s.type === 'evaluation' || s.type === 'forecast' || s.type === 'holdout') lineChart($('#research-chart-forecast'), { labels: WF_YEARS, series: [{ name: 'Aktual', color: '#ECA653', data: WF_ACTUAL, dots: true, fill: true }, { name: 'Regresi Linear Tren', color: '#16B8AA', data: WF['Regresi Linear Tren'], dots: true, dash: true }], max: 6000 });
+    if (s.type === 'audit') deltaChart($('#research-chart-audit'), RECON);
+    if (s.type === 'summary') {
+      var sec26 = document.getElementById('scene-research-26');
+      if (sec26 && !sec26.dataset.yearBound) {
+        sec26.dataset.yearBound = '1';
+        sec26.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-year-btn]') : null;
+          if (!b) return;
+          var yr = parseInt(b.getAttribute('data-year-btn'), 10), idx = -1;
+          ANNUAL.forEach(function (x, i) { if (x.y === yr) idx = i; });
+          if (idx < 0) return;
+          var cur = ANNUAL[idx], prev = idx > 0 ? ANNUAL[idx - 1] : null;
+          var yoy = prev ? ((cur.hydro - prev.hydro) / prev.hydro) * 100 : 0;
+          var d = document.getElementById('research-year-detail');
+          if (d) d.innerHTML = '<b style="color:#69D9D1">' + yr + '</b> — Kejadian hidrometeorologi <b>' + fmt(cur.hydro) + '</b> dari ' + fmt(cur.total) + ' kejadian seluruh jenis' + (prev ? ' · perubahan hidro vs ' + prev.y + ': <b>' + (yoy >= 0 ? '+' : '') + fmt(yoy, 1) + '%</b>' : ' · tahun pertama seri');
+        });
+      }
+    }
+    if (s.type === 'spatial') {
+      var sec30 = document.getElementById('scene-research-30');
+      if (sec30 && !sec30.dataset.provBound) {
+        sec30.dataset.provBound = '1';
+        sec30.addEventListener('click', function (e) {
+          var b = e.target.closest ? e.target.closest('[data-prov-scope]') : null;
+          if (!b) return;
+          var scope = b.getAttribute('data-prov-scope');
+          var src = scope === 'a' ? PROV_A : scope === 'b' ? PROV_B : PROV_C;
+          var col = scope === 'a' ? '#5B8FB9' : scope === 'b' ? '#16B8AA' : '#ECA653';
+          hbarChart($('#research-chart-spatial'), src.map(function (r) { return { label: r[0], v: r[1], color: col, extra: scope === 'c' ? 'kejadian hidro 2025' : 'rerata kejadian/tahun' }; }), { padL: 185, fmt: function (v) { return scope === 'c' ? fmt(v, 0) : fmt(v, 2); } });
+        });
+      }
+    }
+    if (s.type === 'demo') { var list = $('#colab-link-list'); if (list) list.innerHTML = COLAB_LINKS.map(function (x) { return x.url ? '<a href="' + x.url + '" target="_blank" class="font-numeric text-mono-sm border border-data-teal/50 text-data-teal rounded px-3 py-2">' + x.label + '</a>' : '<span class="font-numeric text-mono-sm border border-dark-outline text-dark-on-surface-variant rounded px-3 py-2">' + x.label + ' · URL belum diisi</span>'; }).join(''); }
+  }
 
   /* --- Slide 03: tujuan, manfaat, dan batasan --- */
   var TAB_DATA = {
@@ -1074,7 +1383,12 @@
 
   /* --- Hook konten per slide --- */
   function activateScene(i) {
+    if (window.IntroSlides && window.IntroSlides.activate(i)) return;
     var id = SLIDES[i].id;
+    if (SLIDES[i].research) {
+      activateResearchSlide(SLIDES[i].research);
+      return;
+    }
     if (id === 'scene-02') {
       runCounters(document.getElementById(id));
       resetLbFocus();
@@ -1097,7 +1411,6 @@
       return { label: k.k, v: k.v, color: '#16B8AA', extra: k.unit };
     }), { padL: 230 });
     if (id === 'scene-10') { renderForecast(); renderForecastPanel(forecastModel); }
-    if (id === 'scene-03') renderTab($('#rt-content'), 'tujuanfaat'), $$('#rt-tabs .tab-btn').forEach(function (b, i) { b.classList.toggle('active', i === 0); });
     if (id === 'scene-12') renderClose($('#close-content'), 'kesimpulan'), $$('#close-tabs .tab-btn').forEach(function (b, i) { b.classList.toggle('active', i === 0); });
     if (id === 'scene-08') buildSpatialNotes('a'), $$('#spatial-toggles .spatial-btn').forEach(function (b, i) { b.classList.toggle('active', i === 0); });
     if (id === 'scene-04') showMethodDetail(0);
@@ -1105,10 +1418,10 @@
 
   /* --- Kartu Latar Belakang (slide 02): klik untuk fokus --- */
   function resetLbFocus() {
-    var g = $('.lb-grid');
-    if (!g) return;
-    $$('.lb-card', g).forEach(function (c) { c.classList.remove('is-focus'); });
-    g.classList.remove('focused');
+    $$('.lb-grid').forEach(function (g) {
+      $$('.lb-card', g).forEach(function (c) { c.classList.remove('is-focus'); });
+      g.classList.remove('focused');
+    });
   }
   function bindLbCards() {
     $$('.lb-card').forEach(function (c) {
@@ -1136,7 +1449,22 @@
         $$('.lb-panel').forEach(function (panel) {
           panel.classList.toggle('hidden', panel.id !== 'lb-panel-' + target);
         });
-        if (target === 'background') renderHistoricalChart();
+        if (target === 'chart') renderHistoricalChart();
+      });
+    });
+  }
+  function bindLbChartToggle() {
+    $$('#lb-chart-toggle .lb-series').forEach(function (button) {
+      button.addEventListener('click', function () {
+        $$('#lb-chart-toggle .lb-series').forEach(function (item) {
+          var selected = item === button;
+          item.classList.toggle('active', selected);
+          item.classList.toggle('border-data-teal', selected);
+          item.classList.toggle('text-data-teal', selected);
+          item.classList.toggle('border-dark-outline', !selected);
+          item.classList.toggle('text-dark-on-surface-variant', !selected);
+        });
+        renderHistoricalChart();
       });
     });
   }
@@ -1349,7 +1677,28 @@
   /* ---------------------------------------------------------
      13. INIT
      --------------------------------------------------------- */
+  function showInitialSlide(target) {
+    if (masterTl) masterTl.kill();
+    current = target;
+    openingComplete = true;
+    $$('.scene').forEach(function (el) { el.style.opacity = 0; el.classList.remove('is-active'); });
+    var active = document.getElementById(SLIDES[target].id);
+    active.style.opacity = 1;
+    active.classList.add('is-active');
+    $('#env-storm-far').style.opacity = '0';
+    $('#env-cloud-left').style.opacity = '0';
+    $('#env-cloud-right').style.opacity = '0';
+    $('#env-flood').style.opacity = '0';
+    $('#env-archipelago').style.opacity = '0.38';
+    $('#env-geospatial').style.opacity = '0.7';
+    $('#env-archipelago-scrim').style.opacity = '0.85';
+    $('#env-dimmer').style.opacity = '0.5';
+    activateScene(target);
+    updateHUD();
+    revealHUD();
+  }
   function init() {
+    buildResearchSlides();
     buildMethod();
     buildAudit();
     buildTrendKpis();
@@ -1361,6 +1710,7 @@
     buildSpatialNotes('a');
     bindLbCards();
     bindLbTabs();
+    bindLbChartToggle();
 
     // dots HUD
     var dots = $('#hud-dots');
@@ -1376,18 +1726,15 @@
       dots.appendChild(d);
     });
 
-    renderTab($('#rt-content'), 'tujuanfaat');
     renderClose($('#close-content'), 'kesimpulan');
     renderForecastPanel(forecastModel);
-
-    buildAndPlayOpening();
 
     // Deep-link: index.html#5 atau #slide-5 membuka slide tertentu
     var m = /#(?:slide-)?(\d+)/.exec(location.hash || '');
     if (m) {
       var n = Math.min(Math.max(parseInt(m[1], 10) - 1, 0), SLIDES.length - 1);
-      if (n > 0) goTo(n); else skipOpening();
-    }
+      showInitialSlide(n);
+    } else buildAndPlayOpening();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

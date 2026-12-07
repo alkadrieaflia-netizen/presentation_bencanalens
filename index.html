@@ -131,6 +131,50 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .agenda-item.current { border-color: #16B8AA; background: rgba(22,184,170,.14); }
     .list-reveal > * { opacity: 0; }
     svg text { user-select: none; }
+    .research-slide .slide-header { border-bottom: 1px solid rgba(49,74,90,.8); padding-bottom: 18px; }
+    .research-slide .card { border: 1px solid #314A5A; background: rgba(16,43,58,.78); border-radius: 12px; padding: 27px; }
+    .research-slide .eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 15px; color: #16B8AA; letter-spacing: .16em; text-transform: uppercase; }
+    .research-slide .slide-title { font-family: "Syne", sans-serif; font-size: 56px; line-height: 1.05; color: #F2F4EF; margin-top: 10px; letter-spacing: -.03em; }
+    .research-slide .slide-subtitle { font-size: 19px; color: #94A3B8; margin-top: 9px; }
+    .research-slide .mini-title { color: #69D9D1; font-size: 15px; font-family: "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .1em; }
+    .research-slide .body-copy { color: #D6DDD9; font-size: 20px; line-height: 1.5; }
+    .research-slide .muted { color: #94A3B8; }
+    .research-slide .bullet-list { display: grid; gap: 13px; padding: 0; margin: 18px 0 0; list-style: none; }
+    .research-slide .bullet-list li { color: #D6DDD9; font-size: 19px; line-height: 1.4; padding-left: 20px; position: relative; }
+    .research-slide .bullet-list li:before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: #16B8AA; }
+    .research-slide .kpi-value { font-family: "IBM Plex Mono", monospace; color: #69D9D1; font-size: 46px; line-height: 1; margin-top: 10px; }
+    .research-slide .source-note { color: #94A3B8; font-size: 13px; font-family: "IBM Plex Mono", monospace; border-top: 1px solid rgba(49,74,90,.7); padding-top: 13px; margin-top: 18px; }
+    .research-slide:before { content: ""; position: absolute; inset: 128px 64px 70px auto; width: 280px; opacity: .32; pointer-events: none; background-image: linear-gradient(rgba(22,184,170,.17) 1px, transparent 1px), linear-gradient(90deg, rgba(22,184,170,.17) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: linear-gradient(to left, black, transparent); mask-image: linear-gradient(to left, black, transparent); }
+    .research-ribbon { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 22px; position: relative; z-index: 1; }
+    .research-ribbon > div { border-left: 2px solid #16B8AA; background: rgba(8,21,29,.47); padding: 12px 16px; min-height: 76px; }
+    .research-ribbon > div:nth-child(2) { border-color: #69D9D1; }
+    .research-ribbon > div:nth-child(3) { border-color: #ECA653; }
+    .research-ribbon strong { display: block; color: #D6DDD9; font-size: 14px; font-weight: 600; line-height: 1.35; margin-top: 4px; }
+    .research-slide .flow-node { border: 1px solid #314A5A; background: rgba(16,43,58,.78); padding: 20px; border-radius: 10px; flex: 1; min-width: 0; }
+    .research-slide .flow-arrow { color: #16B8AA; font-size: 30px; align-self: center; }
+    .research-slide .status-warn { border-color: rgba(236,166,83,.65); background: rgba(236,166,83,.09); }
+    .research-slide pre { margin: 14px 0 0; white-space: pre-wrap; word-break: break-word; color: #A6EEE8; font-family: "JetBrains Mono", monospace; font-size: 14.5px; line-height: 1.5; }
+    .theory-callout { margin-top: 16px; border: 1px solid rgba(22,184,170,.5); background: rgba(22,184,170,.08); border-radius: 10px; padding: 13px 18px; display: flex; gap: 14px; align-items: flex-start; }
+    .theory-callout p { color: #D6DDD9; font-size: 15.5px; line-height: 1.45; margin-top: 4px; }
+    .theory-callout .cite { color: #69D9D1; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .chip { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; border: 1px solid #314A5A; background: rgba(8,21,29,.55); border-radius: 999px; padding: 7px 13px; color: #D6DDD9; cursor: default; }
+    button.chip { cursor: pointer; }
+    button.chip:hover { border-color: #16B8AA; color: #69D9D1; }
+    .chip b { color: #69D9D1; }
+    .r-table { width: 100%; border-collapse: collapse; font-size: 15px; color: #D6DDD9; }
+    .r-table th { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: #69D9D1; text-align: left; padding: 8px 10px; border-bottom: 1px solid #314A5A; }
+    .r-table td { padding: 7px 10px; border-bottom: 1px solid rgba(49,74,90,.5); }
+    .gloss-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+    .gloss { border: 1px solid #314A5A; border-radius: 10px; padding: 14px 16px; background: rgba(8,21,29,.5); }
+    .gloss .formula { font-family: "JetBrains Mono", monospace; color: #A6EEE8; font-size: 13px; margin-top: 6px; }
+    .heat { border-collapse: separate; border-spacing: 4px; font-size: 13px; width: 100%; }
+    .heat td, .heat th { padding: 6px 8px; border-radius: 6px; text-align: center; }
+    .ref-list p { margin: 0 0 9px; padding-left: 20px; text-indent: -20px; font-size: 12.5px; line-height: 1.38; color: #C7D2CC; }
+    .ref-list i { color: #E8EFEA; }
+    .logbar-row { display: grid; grid-template-columns: 240px 1fr 170px; gap: 12px; align-items: center; margin-top: 11px; font-size: 15px; color: #D6DDD9; }
+    .logbar-track { height: 17px; background: #102B3A; border-radius: 4px; overflow: hidden; }
+    .logbar-fill { height: 100%; background: linear-gradient(90deg, #16B8AA, #69D9D1); border-radius: 4px; }
 
     /* --- Kartu Latar Belakang (slide 02) --- */
     .lb-card {
@@ -162,6 +206,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       opacity: 1; filter: none; flex-grow: 2.7; border-color: #16B8AA;
       box-shadow: 0 0 0 1px rgba(22,184,170,.35), 0 30px 70px rgba(0,0,0,.55);
     }
+    .issue-card { cursor: pointer; }
+    .issue-card .issue-short { transition: opacity .25s ease; }
+    .issue-card .issue-detail {
+      position: absolute; inset: 0; opacity: 0; transform: translateY(8px);
+      transition: opacity .35s ease, transform .4s cubic-bezier(.22,1,.36,1);
+    }
+    .issue-card.is-focus .issue-short { opacity: 0; }
+    .issue-card.is-focus .issue-detail { opacity: 1; transform: none; }
+    .lb-tab { transition: background .25s ease, color .25s ease, border-color .25s ease; }
+    .lb-tab.active { background: #16B8AA; color: #08151D; border-color: #16B8AA; }
   </style>
 </head>
 <body class="bg-deep-ocean-black text-warm-off-white antialiased selection:bg-data-teal selection:text-deep-ocean-black overflow-hidden">
@@ -270,150 +324,205 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- ================= SCENE 02 — LATAR BELAKANG ================= -->
+      <!-- ================= SCENE 02 - LATAR BELAKANG ================= -->
       <section id="scene-02" class="scene absolute inset-0 z-50 flex flex-col px-20 py-14 opacity-0">
-        <header class="flex items-end justify-between border-b border-dark-outline/80 pb-5">
+        <header class="flex items-end justify-between border-b border-dark-outline/80 pb-4 shrink-0">
           <div>
-            <span class="font-numeric text-mono-sm text-data-teal uppercase tracking-widest">02 • Latar Belakang</span>
-            <h2 class="font-editorial text-display-lg text-warm-off-white mt-2">Membaca pola bencana, bukan sekadar menghitungnya</h2>
+            <span class="font-numeric text-mono-sm text-data-teal uppercase tracking-widest">01 - Pendahuluan</span>
+            <h2 class="font-editorial text-display-lg text-warm-off-white mt-2">Latar Belakang</h2>
+            <p class="font-academic text-body-sm text-dark-on-surface-variant mt-1">Pentingnya Analisis Spasio-Temporal untuk Memahami Pola dan Dampak Bencana di Indonesia</p>
           </div>
-          <div class="flex items-center gap-3" id="lb-tabs">
-            <button class="lb-tab active font-numeric text-mono-sm uppercase tracking-widest px-4 py-2 rounded border border-data-teal text-data-teal" data-lb-panel="background">Latar Belakang</button>
-            <button class="lb-tab font-numeric text-mono-sm uppercase tracking-widest px-4 py-2 rounded border border-dark-outline text-warm-off-white" data-lb-panel="position">Posisi Penelitian</button>
+          <div class="text-right">
+            <span class="font-numeric text-mono-md text-data-teal">02 / 41</span>
+            <p class="font-numeric text-mono-sm text-dark-on-surface-variant mt-1">BENCANALENS INDONESIA</p>
           </div>
         </header>
 
-        <div id="lb-panel-background" class="lb-panel grid grid-cols-5 gap-7 mt-6 flex-1 min-h-0">
-          <div class="col-span-2 flex flex-col gap-4 min-h-0">
-            <div class="rounded-xl border border-data-teal/35 bg-midnight-navy/75 p-6 relative overflow-hidden">
-              <span class="absolute -right-3 -top-7 font-numeric text-[150px] text-data-teal/10 leading-none">01</span>
-              <span class="font-numeric text-mono-sm text-data-teal uppercase tracking-widest">Konteks</span>
-              <p class="font-academic text-body-lg text-warm-off-white leading-relaxed mt-3 relative">
-                Indonesia memiliki karakteristik geografis, klimatologis, dan penggunaan lahan yang beragam sehingga rentan terhadap beragam bencana, terutama hidrometeorologi.
-              </p>
-              <div class="flex flex-wrap gap-2 mt-5 relative">
-                <span class="lb-chip">Banjir</span><span class="lb-chip">Cuaca ekstrem</span><span class="lb-chip">Longsor</span><span class="lb-chip">Karhutla</span><span class="lb-chip">Kekeringan</span><span class="lb-chip">Gelombang pasang/abrasi</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-3">
-              <div class="rounded-lg border border-dark-outline bg-midnight-navy/70 p-4">
-                <span class="font-numeric text-mono-sm text-muted-cyan">TOTAL 2010–2025</span>
-                <strong class="font-numeric text-data-teal block mt-2" style="font-size:38px;line-height:1" data-count="50242">0</strong>
-                <p class="font-academic text-body-sm text-dark-on-surface-variant mt-2">kejadian bencana</p>
-              </div>
-              <div class="rounded-lg border border-data-teal/50 bg-data-teal/10 p-4">
-                <span class="font-numeric text-mono-sm text-data-teal">HIDROMETEOROLOGI</span>
-                <strong class="font-numeric text-muted-cyan block mt-2" style="font-size:38px;line-height:1" data-count="49765">0</strong>
-                <p class="font-academic text-body-sm text-dark-on-surface-variant mt-2">kejadian tercatat</p>
-              </div>
-              <div class="rounded-lg border border-disaster-amber/50 bg-disaster-amber/10 p-4">
-                <span class="font-numeric text-mono-sm text-disaster-amber">PROPORSI</span>
-                <strong class="font-numeric text-disaster-amber block mt-2" style="font-size:38px;line-height:1">99,05%</strong>
-                <p class="font-academic text-body-sm text-dark-on-surface-variant mt-2">dari keseluruhan</p>
-              </div>
-            </div>
-
-            <div class="rounded-xl border border-dark-outline bg-midnight-navy/70 p-5">
-              <span class="font-numeric text-mono-sm text-disaster-amber uppercase tracking-widest">Arah solusi</span>
-              <p class="font-academic text-body-md text-warm-off-white leading-relaxed mt-2"><strong>BencanaLens Indonesia</strong> mengintegrasikan data historis, pola spasio-temporal, dampak, kualitas data, dan peramalan dalam satu dashboard interaktif.</p>
-            </div>
+        <!-- Konteks + tiga kartu mini -->
+        <div class="mt-4 shrink-0 grid grid-cols-[1.05fr_1fr] gap-4 items-stretch">
+          <div class="rounded-xl border border-dark-outline bg-midnight-navy/75 px-5 py-4 flex flex-col justify-center">
+            <span class="font-numeric text-mono-sm text-muted-cyan uppercase tracking-widest mb-2">Konteks</span>
+            <p class="font-academic text-body-md text-warm-off-white leading-relaxed">Indonesia memiliki karakteristik <span class="text-muted-cyan">geografis</span>, <span class="text-muted-cyan">klimatologis</span>, dan penggunaan lahan yang beragam sehingga rentan terhadap berbagai jenis bencana, khususnya <strong class="text-data-teal font-semibold">bencana hidrometeorologi</strong>.</p>
           </div>
-
-          <div class="col-span-3 flex flex-col gap-4 min-h-0">
-            <div class="grid grid-cols-5 gap-4" style="height: 350px;">
-              <div class="col-span-3 relative rounded-xl border border-dark-outline bg-midnight-navy/70 overflow-hidden">
-                <div class="absolute top-0 inset-x-0 flex items-center justify-between px-5 py-4 z-10 border-b border-dark-outline/70 bg-midnight-navy/75">
-                  <span class="font-numeric text-mono-sm text-muted-cyan uppercase tracking-widest">Tren kejadian nasional</span>
-                  <span class="flex items-center gap-4 font-numeric text-mono-sm"><i class="w-2 h-2 bg-disaster-amber rounded-full"></i>Total <i class="w-2 h-2 bg-data-teal rounded-full"></i>Hidro</span>
-                </div>
-                <div id="chart-historical" class="absolute inset-x-0 bottom-0" style="top: 45px;"></div>
-              </div>
-              <div class="col-span-2 rounded-xl border border-dark-outline bg-midnight-navy/70 overflow-hidden">
-                <div class="px-5 py-4 border-b border-dark-outline/70"><span class="font-numeric text-mono-sm text-muted-cyan uppercase tracking-widest">Nasional 2020–2025</span></div>
-                <table class="w-full font-numeric text-mono-sm">
-                  <thead class="text-dark-on-surface-variant"><tr><th class="text-left px-5 py-2">Th</th><th class="text-right py-2">Total</th><th class="text-right pr-5 py-2">Hidro</th></tr></thead>
-                  <tbody class="text-warm-off-white">
-                    <tr class="border-t border-dark-outline/50"><td class="px-5 py-2">2020</td><td class="text-right">4.649</td><td class="text-right pr-5 text-muted-cyan">4.624</td></tr>
-                    <tr><td class="px-5 py-2">2021</td><td class="text-right">5.402</td><td class="text-right pr-5 text-muted-cyan">5.377</td></tr>
-                    <tr class="border-t border-dark-outline/50"><td class="px-5 py-2">2022</td><td class="text-right">3.544</td><td class="text-right pr-5 text-muted-cyan">3.515</td></tr>
-                    <tr><td class="px-5 py-2">2023</td><td class="text-right">5.400</td><td class="text-right pr-5 text-muted-cyan">5.365</td></tr>
-                    <tr class="border-t border-dark-outline/50"><td class="px-5 py-2">2024</td><td class="text-right">3.472</td><td class="text-right pr-5 text-muted-cyan">3.449</td></tr>
-                    <tr class="bg-data-teal/10"><td class="px-5 py-2 text-data-teal">2025</td><td class="text-right text-data-teal">4.727</td><td class="text-right pr-5 text-data-teal">4.691</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="lb-grid grid grid-cols-4 gap-3 flex-1">
-              <button class="lb-card text-left rounded-xl border border-dark-outline bg-midnight-navy/70 p-4 relative overflow-hidden"><span class="lb-ghost absolute -right-2 -top-5">01</span><span class="lb-expand material-symbols-outlined float-right">add</span><span class="lb-bar block h-1 bg-data-teal rounded-full w-12 mb-4"></span><h3 class="font-academic text-body-lg font-semibold">Granularitas data</h3><p class="font-academic text-body-sm text-dark-on-surface-variant mt-2 leading-relaxed">Level nasional, provinsi, dan dampak tidak dapat dibandingkan langsung.</p></button>
-              <button class="lb-card text-left rounded-xl border border-dark-outline bg-midnight-navy/70 p-4 relative overflow-hidden"><span class="lb-ghost absolute -right-2 -top-5">02</span><span class="lb-expand material-symbols-outlined float-right">add</span><span class="lb-bar block h-1 bg-disaster-amber rounded-full w-12 mb-4"></span><h3 class="font-academic text-body-lg font-semibold">Agregasi berbeda</h3><p class="font-academic text-body-sm text-dark-on-surface-variant mt-2 leading-relaxed">Contoh 2025: rekap 4.727 vs agregat provinsi 4.728.</p></button>
-              <button class="lb-card text-left rounded-xl border border-dark-outline bg-midnight-navy/70 p-4 relative overflow-hidden"><span class="lb-ghost absolute -right-2 -top-5">03</span><span class="lb-expand material-symbols-outlined float-right">add</span><span class="lb-bar block h-1 bg-muted-cyan rounded-full w-12 mb-4"></span><h3 class="font-academic text-body-lg font-semibold">Aktual 2026</h3><p class="font-academic text-body-sm text-dark-on-surface-variant mt-2 leading-relaxed">2.414 baris (1 Jan–12 Nov); belum identik dengan kejadian unik.</p></button>
-              <button class="lb-card text-left rounded-xl border border-data-teal/40 bg-data-teal/10 p-4 relative overflow-hidden"><span class="lb-ghost absolute -right-2 -top-5">04</span><span class="lb-expand material-symbols-outlined float-right">add</span><span class="lb-bar block h-1 bg-data-teal rounded-full w-12 mb-4"></span><h3 class="font-academic text-body-lg font-semibold">Analisis terpadu</h3><p class="font-academic text-body-sm text-dark-on-surface-variant mt-2 leading-relaxed">Kesenjangan yang dijawab melalui dashboard BencanaLens.</p></button>
-            </div>
+          <div class="grid grid-cols-3 gap-3 lb-grid">
+            <article class="lb-card rounded-xl border border-dark-outline bg-midnight-navy/75 p-3.5 flex flex-col">
+              <span class="material-symbols-outlined text-disaster-amber text-2xl">warning</span>
+              <h4 class="font-academic text-body-sm font-semibold text-warm-off-white mt-1.5 leading-tight">Kerentanan tinggi</h4>
+              <p class="font-academic text-body-sm text-dark-on-surface-variant leading-snug mt-1">Terhadap banjir, cuaca ekstrem, tanah longsor, karhutla, kekeringan, serta gelombang pasang/abrasi.</p>
+              <div class="lb-bar h-[2px] bg-disaster-amber rounded mt-auto pt-0"></div>
+            </article>
+            <article class="lb-card rounded-xl border border-dark-outline bg-midnight-navy/75 p-3.5 flex flex-col">
+              <span class="material-symbols-outlined text-muted-cyan text-2xl">query_stats</span>
+              <h4 class="font-academic text-body-sm font-semibold text-warm-off-white mt-1.5 leading-tight">Memerlukan analisis</h4>
+              <p class="font-academic text-body-sm text-dark-on-surface-variant leading-snug mt-1">Berdasarkan waktu, wilayah, jenis bencana, dan dampak.</p>
+              <div class="lb-bar h-[2px] bg-muted-cyan rounded mt-auto pt-0"></div>
+            </article>
+            <article class="lb-card rounded-xl border border-dark-outline bg-midnight-navy/75 p-3.5 flex flex-col">
+              <span class="material-symbols-outlined text-data-teal text-2xl">dashboard</span>
+              <h4 class="font-academic text-body-sm font-semibold text-warm-off-white mt-1.5 leading-tight">Pemanfaatan teknologi data</h4>
+              <p class="font-academic text-body-sm text-dark-on-surface-variant leading-snug mt-1">Mampu menyajikan informasi secara terstruktur, informatif, dan mudah dipahami melalui dashboard interaktif.</p>
+              <div class="lb-bar h-[2px] bg-data-teal rounded mt-auto pt-0"></div>
+            </article>
           </div>
         </div>
-        <div id="lb-panel-position" class="lb-panel hidden mt-6 flex-1 min-h-0">
-          <div class="grid grid-cols-5 gap-7 h-full">
-            <div class="col-span-3 flex flex-col gap-5">
-              <div class="rounded-xl border border-data-teal/35 bg-midnight-navy/75 p-7 relative overflow-hidden">
-                <span class="absolute -right-5 -top-10 font-serif-accent text-[190px] text-data-teal/10 leading-none">?</span>
-                <span class="font-numeric text-mono-sm text-data-teal uppercase tracking-widest">Posisi di antara kajian terdahulu</span>
-                <p class="font-academic text-body-lg text-warm-off-white leading-relaxed mt-4 max-w-4xl">Dashboard dan analitik kebencanaan bukan gagasan baru. Kajian terdahulu telah membahas visualisasi banjir berbasis Business Intelligence, dashboard Tableau untuk analisis dampak multidimensi, variabilitas spasio-temporal hidrometeorologi, hingga peramalan jangka panjang berbasis PELT–LSTM.</p>
-                <div class="grid grid-cols-4 gap-3 mt-6">
-                  <div class="rounded-lg border border-dark-outline bg-deep-ocean-black/40 p-4"><span class="font-numeric text-mono-sm text-muted-cyan">Tumini et al.</span><strong class="font-academic block text-body-lg mt-2">2025</strong><p class="font-academic text-body-sm text-dark-on-surface-variant mt-1">BI visualisasi banjir</p></div>
-                  <div class="rounded-lg border border-dark-outline bg-deep-ocean-black/40 p-4"><span class="font-numeric text-mono-sm text-muted-cyan">Trializa &amp; Hasan</span><strong class="font-academic block text-body-lg mt-2">2026</strong><p class="font-academic text-body-sm text-dark-on-surface-variant mt-1">Tableau &amp; dampak</p></div>
-                  <div class="rounded-lg border border-dark-outline bg-deep-ocean-black/40 p-4"><span class="font-numeric text-mono-sm text-muted-cyan">Ramadhan et al.</span><strong class="font-academic block text-body-lg mt-2">2026</strong><p class="font-academic text-body-sm text-dark-on-surface-variant mt-1">Pola spasio-temporal</p></div>
-                  <div class="rounded-lg border border-dark-outline bg-deep-ocean-black/40 p-4"><span class="font-numeric text-mono-sm text-muted-cyan">Anggara et al.</span><strong class="font-academic block text-body-lg mt-2">2026</strong><p class="font-academic text-body-sm text-dark-on-surface-variant mt-1">PELT–LSTM jangka panjang</p></div>
-                </div>
+
+        <!-- Grafik 2020-2025 + KPI 2010-2025 -->
+        <div class="mt-4 grid grid-cols-5 gap-4 flex-1 min-h-0">
+          <section class="col-span-3 rounded-xl border border-dark-outline bg-midnight-navy/75 p-4 flex flex-col min-h-0">
+            <div class="flex items-start justify-between shrink-0">
+              <div>
+                <h3 class="font-academic text-body-lg font-semibold text-warm-off-white">Perkembangan Kejadian Bencana Nasional</h3>
+                <p class="font-numeric text-mono-sm text-dark-on-surface-variant mt-0.5">Jumlah kejadian tercatat, 2020–2025</p>
               </div>
-              <div class="rounded-xl border border-data-teal/50 bg-data-teal/10 p-7 flex-1">
-                <span class="font-numeric text-mono-sm text-data-teal uppercase tracking-widest">Kontribusi BencanaLens</span>
-                <p class="font-academic text-body-xl text-warm-off-white leading-relaxed mt-4">BencanaLens tidak mengklaim sebagai dashboard atau sistem prediksi pertama. Kontribusinya adalah <strong class="text-data-teal">integrasi audit granularitas dan konsistensi data</strong>, analisis eksploratif, serta pengujian model sederhana yang transparan.</p>
-                <div class="flex flex-wrap gap-3 mt-6"><span class="lb-chip">Penanda periode</span><span class="lb-chip">Sumber data</span><span class="lb-chip">Satuan indikator</span><span class="lb-chip">Status verifikasi</span><span class="lb-chip">Publikasi Vercel</span></div>
+              <div class="flex items-center gap-2" id="lb-tabs">
+                <button class="lb-tab active font-numeric text-mono-sm px-3 py-1 rounded border border-data-teal text-data-teal" data-lb-panel="chart">Grafik</button>
+                <button class="lb-tab font-numeric text-mono-sm px-3 py-1 rounded border border-dark-outline text-warm-off-white" data-lb-panel="table">Tabel</button>
               </div>
-              <p class="font-academic text-body-md text-dark-on-surface-variant px-1">Dashboard ditujukan sebagai sarana eksplorasi dan komunikasi penelitian; bukan sistem pemantauan real-time atau pengganti layanan resmi kebencanaan.</p>
             </div>
-            <aside class="col-span-2 rounded-xl border border-data-teal/45 bg-[#0e4554]/90 p-8 flex flex-col">
-              <span class="font-numeric text-mono-sm text-disaster-amber uppercase tracking-widest">Pendekatan peramalan</span>
-              <h3 class="font-editorial text-headline-lg text-warm-off-white mt-4">Model sederhana, evaluasi transparan</h3>
-              <p class="font-academic text-body-lg text-warm-off-white leading-relaxed mt-5">Deret target hanya memiliki <strong>16 observasi tahunan (2010–2025)</strong>; model kompleks sulit dievaluasi secara andal.</p>
-              <div class="space-y-3 mt-7">
-                <div class="rounded-lg bg-warm-off-white/15 border border-warm-off-white/10 px-5 py-4 font-academic text-body-lg font-semibold">01&nbsp;&nbsp; Naive Forecast</div>
-                <div class="rounded-lg bg-warm-off-white/15 border border-warm-off-white/10 px-5 py-4 font-academic text-body-lg font-semibold">02&nbsp;&nbsp; Moving Average 3 Tahun</div>
-                <div class="rounded-lg bg-warm-off-white/15 border border-warm-off-white/10 px-5 py-4 font-academic text-body-lg font-semibold">03&nbsp;&nbsp; Regresi Linear Tren</div>
+            <div id="lb-panel-chart" class="lb-panel flex-1 min-h-0 mt-2 flex flex-col">
+              <div class="flex items-center gap-5 shrink-0">
+                <span class="font-numeric text-mono-sm text-disaster-amber flex items-center gap-1.5"><i class="inline-block w-4 h-[3px] rounded-full bg-disaster-amber"></i>Seluruh kejadian</span>
+                <span class="font-numeric text-mono-sm text-data-teal flex items-center gap-1.5"><i class="inline-block w-4 h-[3px] rounded-full bg-data-teal"></i>Hidrometeorologi</span>
               </div>
-              <div class="mt-auto border-t border-warm-off-white/20 pt-5">
-                <span class="font-numeric text-mono-sm text-disaster-amber">VALIDASI</span>
-                <p class="font-academic text-body-md text-warm-off-white leading-relaxed mt-2">Expanding-window walk-forward 2016–2024, uji terpisah 2025, metrik MAE dan RMSE.</p>
-                <p class="font-academic text-body-sm text-warm-off-white/65 mt-3">Rujukan evaluasi: Hyndman &amp; Athanasopoulos (2021).</p>
+              <div id="chart-historical" class="relative flex-1 min-h-0"></div>
+            </div>
+            <div id="lb-panel-table" class="lb-panel hidden flex-1 min-h-0 mt-2 overflow-hidden">
+              <table class="w-full font-numeric text-mono-sm">
+                <thead>
+                  <tr class="text-data-teal border-b border-dark-outline">
+                    <th class="text-left font-medium py-1">Tahun</th>
+                    <th class="text-right font-medium py-1">Seluruh Kejadian</th>
+                    <th class="text-right font-medium py-1">Hidrometeorologi</th>
+                  </tr>
+                </thead>
+                <tbody class="text-warm-off-white">
+                  <tr class="border-b border-dark-outline/40"><td class="py-1 text-muted-cyan">2020</td><td class="text-right text-disaster-amber">4.649</td><td class="text-right text-data-teal">4.624</td></tr>
+                  <tr class="border-b border-dark-outline/40"><td class="py-1 text-muted-cyan">2021</td><td class="text-right text-disaster-amber">5.402</td><td class="text-right text-data-teal">5.377</td></tr>
+                  <tr class="border-b border-dark-outline/40"><td class="py-1 text-muted-cyan">2022</td><td class="text-right text-disaster-amber">3.544</td><td class="text-right text-data-teal">3.515</td></tr>
+                  <tr class="border-b border-dark-outline/40"><td class="py-1 text-muted-cyan">2023</td><td class="text-right text-disaster-amber">5.400</td><td class="text-right text-data-teal">5.365</td></tr>
+                  <tr class="border-b border-dark-outline/40"><td class="py-1 text-muted-cyan">2024</td><td class="text-right text-disaster-amber">3.472</td><td class="text-right text-data-teal">3.449</td></tr>
+                  <tr><td class="py-1 text-muted-cyan">2025</td><td class="text-right text-disaster-amber">4.727</td><td class="text-right text-data-teal">4.691</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="col-span-2 rounded-xl border border-dark-outline bg-midnight-navy/75 p-4 flex flex-col min-h-0">
+            <div class="flex items-baseline justify-between shrink-0">
+              <h3 class="font-academic text-body-lg font-semibold text-warm-off-white">Gambaran Data Utama</h3>
+              <span class="font-numeric text-mono-sm text-data-teal">2010–2025</span>
+            </div>
+            <div class="mt-2 flex-1 min-h-0 grid grid-rows-3 gap-2 lb-grid">
+              <article class="lb-card rounded-lg border border-dark-outline bg-midnight-navy/60 px-4 flex items-center gap-4 min-h-0">
+                <span class="material-symbols-outlined text-data-teal text-3xl shrink-0">database</span>
+                <div class="min-w-0 flex-1">
+                  <strong class="font-numeric text-data-teal block" style="font-size:29px;line-height:1" data-count="50242">0</strong>
+                  <h4 class="font-academic text-body-sm font-semibold text-warm-off-white mt-0.5 leading-tight">Total kejadian bencana</h4>
+                  <p class="font-numeric text-mono-sm text-dark-on-surface-variant leading-tight">seluruh jenis bencana</p>
+                </div>
+              </article>
+              <article class="lb-card rounded-lg border border-data-teal/45 bg-data-teal/10 px-4 flex items-center gap-4 min-h-0">
+                <span class="material-symbols-outlined text-muted-cyan text-3xl shrink-0">rainy</span>
+                <div class="min-w-0 flex-1">
+                  <strong class="font-numeric text-muted-cyan block" style="font-size:29px;line-height:1" data-count="49765">0</strong>
+                  <h4 class="font-academic text-body-sm font-semibold text-warm-off-white mt-0.5 leading-tight">Kejadian hidrometeorologi</h4>
+                  <p class="font-numeric text-mono-sm text-dark-on-surface-variant leading-tight">banjir, cuaca ekstrem, longsor, karhutla, kekeringan, pasang/abrasi</p>
+                </div>
+              </article>
+              <article class="lb-card rounded-lg border border-disaster-amber/45 bg-midnight-navy/60 px-4 flex items-center gap-4 min-h-0">
+                <span class="material-symbols-outlined text-disaster-amber text-3xl shrink-0">donut_small</span>
+                <div class="min-w-0 flex-1">
+                  <strong class="font-numeric text-disaster-amber block" style="font-size:29px;line-height:1">99,05%</strong>
+                  <h4 class="font-academic text-body-sm font-semibold text-warm-off-white mt-0.5 leading-tight">Proporsi hidrometeorologi</h4>
+                  <div class="h-1.5 rounded-full bg-dark-outline mt-1.5 overflow-hidden"><div class="h-full bg-data-teal rounded-full" style="width:99.05%"></div></div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <!-- Isu dan kesenjangan -->
+        <div class="mt-4 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-academic text-body-md font-semibold text-warm-off-white">Isu dan Kesenjangan</h3>
+            <span class="font-numeric text-mono-sm text-dark-on-surface-variant">Klik kartu untuk melihat implikasi</span>
+          </div>
+          <div class="grid grid-cols-4 gap-3 lb-grid" id="lb-issues">
+            <article class="lb-card issue-card rounded-xl border border-dark-outline bg-midnight-navy/75 p-4 flex flex-col overflow-hidden" style="height:146px">
+              <div class="flex items-center justify-between shrink-0">
+                <span class="font-numeric text-mono-sm text-data-teal tracking-widest">01</span>
+                <span class="material-symbols-outlined text-data-teal text-xl">layers</span>
               </div>
-            </aside>
+              <h4 class="font-academic text-body-md font-semibold text-warm-off-white mt-1.5 leading-tight shrink-0">Granularitas data berbeda</h4>
+              <div class="relative flex-1 min-h-0 mt-1">
+                <p class="issue-short font-academic text-body-sm text-dark-on-surface-variant leading-snug">Tingkat nasional, provinsi, dan dampak sehingga sulit dibandingkan langsung.</p>
+                <p class="issue-detail font-academic text-body-sm text-muted-cyan leading-snug">Unit pengamatan berbeda: penggabungan langsung berpotensi menggandakan nilai.</p>
+              </div>
+              <div class="lb-bar h-[2px] bg-data-teal rounded shrink-0 mt-2"></div>
+            </article>
+            <article class="lb-card issue-card rounded-xl border border-dark-outline bg-midnight-navy/75 p-4 flex flex-col overflow-hidden" style="height:146px">
+              <div class="flex items-center justify-between shrink-0">
+                <span class="font-numeric text-mono-sm text-disaster-amber tracking-widest">02</span>
+                <span class="material-symbols-outlined text-disaster-amber text-xl">balance</span>
+              </div>
+              <h4 class="font-academic text-body-md font-semibold text-warm-off-white mt-1.5 leading-tight shrink-0">Ketidaksesuaian agregasi</h4>
+              <div class="relative flex-1 min-h-0 mt-1">
+                <p class="issue-short font-academic text-body-sm text-dark-on-surface-variant leading-snug">Antara rekap nasional dan provinsi (semisal 4.727 vs 4.728 pada 2025).</p>
+                <p class="issue-detail font-academic text-body-sm text-muted-cyan leading-snug">Selisih didokumentasikan dan ditelusuri, bukan ditimpa.</p>
+              </div>
+              <div class="lb-bar h-[2px] bg-disaster-amber rounded shrink-0 mt-2"></div>
+            </article>
+            <article class="lb-card issue-card rounded-xl border border-dark-outline bg-midnight-navy/75 p-4 flex flex-col overflow-hidden" style="height:146px">
+              <div class="flex items-center justify-between shrink-0">
+                <span class="font-numeric text-mono-sm text-data-teal tracking-widest">03</span>
+                <span class="material-symbols-outlined text-data-teal text-xl">gpp_maybe</span>
+              </div>
+              <h4 class="font-academic text-body-md font-semibold text-warm-off-white mt-1.5 leading-tight shrink-0">Keterbatasan data aktual 2026</h4>
+              <div class="relative flex-1 min-h-0 mt-1">
+                <p class="issue-short font-academic text-body-sm text-dark-on-surface-variant leading-snug">Masih berupa 2.414 baris (1 Jan–12 Nov) dan belum terverifikasi sebagai kejadian unik.</p>
+                <p class="issue-detail font-academic text-body-sm text-muted-cyan leading-snug">Baris sumber tidak otomatis sama dengan kejadian unik.</p>
+              </div>
+              <div class="lb-bar h-[2px] bg-data-teal rounded shrink-0 mt-2"></div>
+            </article>
+            <article class="lb-card issue-card rounded-xl border border-dark-outline bg-midnight-navy/75 p-4 flex flex-col overflow-hidden" style="height:146px">
+              <div class="flex items-center justify-between shrink-0">
+                <span class="font-numeric text-mono-sm text-disaster-amber tracking-widest">04</span>
+                <span class="material-symbols-outlined text-disaster-amber text-xl">account_tree</span>
+              </div>
+              <h4 class="font-academic text-body-md font-semibold text-warm-off-white mt-1.5 leading-tight shrink-0">Belum tersedia analisis terpadu</h4>
+              <div class="relative flex-1 min-h-0 mt-1">
+                <p class="issue-short font-academic text-body-sm text-dark-on-surface-variant leading-snug">Yang menggabungkan analisis spasio-temporal, dampak, evaluasi kualitas data, dan prediksi dalam satu sistem.</p>
+                <p class="issue-detail font-academic text-body-sm text-muted-cyan leading-snug">Audit, integrasi, analisis, dan peramalan dalam satu dashboard.</p>
+              </div>
+              <div class="lb-bar h-[2px] bg-disaster-amber rounded shrink-0 mt-2"></div>
+            </article>
           </div>
         </div>
-        <footer class="flex items-center justify-between border-t border-dark-outline/70 pt-4 mt-4">
-          <span class="font-numeric text-mono-sm text-dark-on-surface-variant">Analisis menurut waktu, wilayah, jenis bencana, dan dampak</span>
-          <span class="font-numeric text-mono-sm text-muted-cyan">Pilih tab untuk berpindah • → Lanjut</span>
+
+        <!-- Arah penelitian -->
+        <div class="mt-4 shrink-0 flex items-center gap-5 border-l-4 border-data-teal bg-data-teal/10 px-5 py-3 rounded-r-lg">
+          <span class="material-symbols-outlined text-data-teal text-3xl">track_changes</span>
+          <p class="font-academic text-body-md text-warm-off-white leading-snug"><strong class="text-data-teal font-semibold">BencanaLens Indonesia</strong> dikembangkan untuk mengintegrasikan analisis data historis, analisis spasio-temporal, evaluasi kualitas data, dan peramalan frekuensi bencana dalam satu dashboard interaktif.</p>
+        </div>
+
+        <footer class="flex items-center justify-between border-t border-dark-outline/70 pt-2.5 mt-3 shrink-0">
+          <span class="font-numeric text-mono-sm text-dark-on-surface-variant">Sumber: Kompilasi dan hasil pengolahan data BNPB dalam penelitian BencanaLens Indonesia (2026).</span>
+          <span class="font-numeric text-mono-sm text-data-teal">ANALISIS SPASIO-TEMPORAL • EVALUASI KUALITAS DATA • PERAMALAN</span>
         </footer>
       </section>
 
-      <!-- ================= SCENE 03 — RUMUSAN & TUJUAN ================= -->
+      <!-- ================= SCENE 03 - KESENJANGAN & URGENSI ================= -->
       <section id="scene-03" class="scene absolute inset-0 z-50 flex flex-col px-20 py-14 opacity-0">
-        <header class="flex items-end justify-between border-b border-dark-outline/80 pb-5">
-          <div>
-            <span class="font-numeric text-mono-sm text-data-teal uppercase tracking-widest">03 • Arah Penelitian</span>
-            <h2 class="font-editorial text-display-lg text-warm-off-white mt-2">Tujuan, manfaat, dan batasan penelitian</h2>
-          </div>
-          <div class="flex items-center gap-3" id="rt-tabs">
-            <button class="tab-btn active font-numeric text-mono-sm uppercase tracking-widest px-5 py-2.5 rounded border border-data-teal text-data-teal" data-tab="tujuanfaat">Tujuan &amp; Manfaat</button>
-            <button class="tab-btn font-numeric text-mono-sm uppercase tracking-widest px-5 py-2.5 rounded border border-dark-outline text-warm-off-white" data-tab="batasan">Batasan Masalah</button>
-          </div>
-        </header>
-        <div id="rt-content" class="flex-1 grid grid-cols-1 gap-y-4 content-start pt-8"></div>
-        <footer class="flex items-center justify-between border-t border-dark-outline/70 pt-4 mt-4">
-          <span class="font-numeric text-mono-sm text-dark-on-surface-variant">5 tujuan • manfaat akademis &amp; praktis • 7 batasan</span>
-          <span class="font-numeric text-mono-sm text-muted-cyan">Klik tab untuk berpindah</span>
-        </footer>
+        <header class="flex items-end justify-between border-b border-dark-outline/80 pb-4 shrink-0"><div><span class="font-numeric text-mono-sm text-data-teal uppercase tracking-widest">01 - Pendahuluan</span><h2 class="font-editorial text-display-lg text-warm-off-white mt-2">Kesenjangan dan Urgensi Penelitian</h2><p class="font-academic text-body-sm text-dark-on-surface-variant mt-1">Ketersediaan data belum menjamin konsistensi, keterbandingan, dan ketepatan hasil analisis.</p></div><div class="text-right"><span class="font-numeric text-mono-md text-data-teal">03 / 41</span><p class="font-numeric text-mono-sm text-dark-on-surface-variant mt-1">BENCANALENS INDONESIA</p></div></header>
+        <div class="grid grid-cols-2 gap-4 mt-5 shrink-0" style="height:410px">
+          <article class="rounded-xl border border-dark-outline bg-midnight-navy/75 p-5 flex flex-col"><div class="flex justify-between"><span class="font-numeric text-mono-sm text-data-teal">01 - STRUKTUR DATA</span><span class="material-symbols-outlined text-data-teal">layers</span></div><h3 class="font-academic text-headline-md font-semibold mt-2">Perbedaan Granularitas Data</h3><div class="grid grid-cols-[125px_1fr] gap-y-1.5 mt-3 font-numeric text-mono-sm"><span class="text-muted-cyan">Nasional</span><span class="border border-dark-outline rounded px-3 py-1">Tahun x Jenis Bencana</span><span class="text-muted-cyan">Spasial</span><span class="border border-dark-outline rounded px-3 py-1">Provinsi x Tahun</span><span class="text-muted-cyan">Dampak</span><span class="border border-dark-outline rounded px-3 py-1">Indikator x Cakupan</span><span class="text-muted-cyan">Aktual 2026</span><span class="border border-dark-outline rounded px-3 py-1">Baris Catatan Sumber</span></div><p class="font-academic text-body-sm text-dark-on-surface-variant leading-relaxed mt-auto">Data nasional, provinsi, dampak, dan aktual memiliki unit pengamatan berbeda. Penggabungan tanpa memperhatikan granularitas berpotensi menghasilkan penggandaan nilai dan kesalahan agregasi.</p><div class="border-l-2 border-data-teal pl-3 mt-3 font-academic text-body-sm text-muted-cyan">Data tersedia tidak selalu berarti dapat langsung digabungkan.</div></article>
+          <article class="rounded-xl border border-dark-outline bg-midnight-navy/75 p-5 flex flex-col"><div class="flex justify-between"><span class="font-numeric text-mono-sm text-disaster-amber">02 - KONSISTENSI DATA</span><span class="material-symbols-outlined text-disaster-amber">balance</span></div><h3 class="font-academic text-headline-md font-semibold mt-2">Ketidaksesuaian Rekap Antarsumber</h3><div class="grid grid-cols-3 gap-3 mt-4"><div><strong class="font-numeric text-disaster-amber block" style="font-size:40px;line-height:1">4.727</strong><span class="font-academic text-body-sm text-dark-on-surface-variant">Nasional 2025</span></div><div class="border-l border-dark-outline pl-4"><strong class="font-numeric text-muted-cyan block" style="font-size:40px;line-height:1">4.728</strong><span class="font-academic text-body-sm text-dark-on-surface-variant">Provinsi 2025</span></div><div class="rounded-lg border border-disaster-amber/50 bg-disaster-amber/10 text-center p-2"><span class="font-numeric text-mono-sm text-disaster-amber">SELISIH</span><strong class="font-numeric text-disaster-amber block text-2xl">1</strong><span class="font-numeric text-mono-sm">kejadian</span></div></div><div class="font-numeric text-mono-sm text-dark-on-surface-variant mt-4 border-y border-dark-outline py-2">2024: 3.472 nasional &nbsp; vs &nbsp; 3.475 provinsi</div><p class="font-academic text-body-sm text-dark-on-surface-variant leading-relaxed mt-auto">Perbedaan perlu diperiksa dan didokumentasikan tanpa mengubah nilai sumber secara arbitrer.</p><div class="border-l-2 border-disaster-amber pl-3 mt-3 font-academic text-body-sm text-disaster-amber">Rekonsiliasi dan ketertelusuran sumber diperlukan.</div></article>
+          <article class="rounded-xl border border-dark-outline bg-midnight-navy/75 p-5 flex flex-col"><div class="flex justify-between"><span class="font-numeric text-mono-sm text-data-teal">03 - KUALITAS DATA</span><span class="material-symbols-outlined text-data-teal">gpp_maybe</span></div><h3 class="font-academic text-headline-md font-semibold mt-2">Keterbatasan Data Aktual 2026</h3><div class="flex items-end justify-between mt-3"><div><strong class="font-numeric text-data-teal block" style="font-size:48px;line-height:1">2.414</strong><span class="font-academic text-body-sm text-dark-on-surface-variant">baris sumber aktual sementara</span></div><span class="font-numeric text-mono-sm text-disaster-amber">1 Jan - 12 Nov</span></div><div class="grid grid-cols-2 gap-3 mt-4"><div class="rounded-lg border border-dark-outline p-3"><strong class="font-numeric text-disaster-amber text-xl">12</strong><p class="font-academic text-body-sm text-dark-on-surface-variant">kelompok kandidat pemeriksaan</p></div><div class="rounded-lg border border-dark-outline p-3"><strong class="font-numeric text-disaster-amber text-xl">24</strong><p class="font-academic text-body-sm text-dark-on-surface-variant">baris perlu pemeriksaan identitas</p></div></div><p class="font-academic text-body-sm text-dark-on-surface-variant leading-relaxed mt-auto">Kemiripan atribut belum cukup untuk menyatakan suatu catatan sebagai duplikasi.</p><div class="border-l-2 border-data-teal pl-3 mt-3 font-academic text-body-sm text-muted-cyan">Baris sumber bukan kejadian unik terverifikasi.</div></article>
+          <article class="rounded-xl border border-dark-outline bg-midnight-navy/75 p-5 flex flex-col"><div class="flex justify-between"><span class="font-numeric text-mono-sm text-disaster-amber">04 - PEMODELAN</span><span class="material-symbols-outlined text-disaster-amber">monitoring</span></div><h3 class="font-academic text-headline-md font-semibold mt-2">Keterbatasan Observasi Deret Waktu</h3><div class="flex justify-between items-end mt-2"><div><strong class="font-numeric text-disaster-amber block" style="font-size:42px;line-height:1">16</strong><span class="font-academic text-body-sm text-dark-on-surface-variant">observasi tahunan</span></div><span class="font-numeric text-mono-sm text-muted-cyan">2010 - 2025</span></div><div class="relative flex justify-between items-center mt-5 px-2"><span class="absolute left-2 right-2 h-px bg-dark-outline"></span><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-data-teal"></i><i class="relative w-3 h-3 rounded-full bg-disaster-amber"></i></div><div class="flex justify-between font-numeric text-mono-sm text-dark-on-surface-variant mt-2"><span>2010</span><span>2025</span></div><p class="font-academic text-body-sm text-dark-on-surface-variant leading-relaxed mt-auto">Unit pemodelan adalah frekuensi hidrometeorologi nasional per tahun; jumlah kejadian bukan jumlah sampel model.</p><div class="border-l-2 border-disaster-amber pl-3 mt-3 font-academic text-body-sm text-disaster-amber">50.242 kejadian historis tidak sama dengan 50.242 sampel model.</div></article>
+        </div>
+        <section class="mt-4 rounded-xl border border-dark-outline bg-midnight-navy/75 px-5 py-3 shrink-0"><span class="font-numeric text-mono-sm text-muted-cyan uppercase tracking-widest">Kesenjangan antara Ketersediaan Data dan Kebutuhan Analisis</span><div class="flex items-center justify-between mt-3"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-muted-cyan">database</span><span class="font-academic text-body-sm">Kondisi Data<br><small class="text-dark-on-surface-variant">Sumber, format, status berbeda</small></span></div><span class="material-symbols-outlined text-dark-on-surface-variant">arrow_forward</span><div class="flex items-center gap-2"><span class="material-symbols-outlined text-disaster-amber">account_tree</span><span class="font-academic text-body-sm text-disaster-amber">Kebutuhan Analisis<br><small class="text-dark-on-surface-variant">Audit, integrasi, evaluasi</small></span></div><span class="material-symbols-outlined text-dark-on-surface-variant">arrow_forward</span><div class="flex items-center gap-2"><span class="material-symbols-outlined text-data-teal">dashboard</span><span class="font-academic text-body-sm text-data-teal">Pendekatan BencanaLens<br><small class="text-dark-on-surface-variant">Analitik dan penyajian terpadu</small></span></div></div></section>
+        <section class="mt-3 flex items-center gap-4 border-l-4 border-data-teal bg-data-teal/10 rounded-r-lg px-5 py-2.5 shrink-0"><span class="font-numeric text-mono-sm text-data-teal uppercase tracking-widest whitespace-nowrap">Urgensi Penelitian</span><p class="font-academic text-body-md text-warm-off-white">Diperlukan pendekatan Data Analytics yang mengintegrasikan audit kualitas, pengolahan berdasarkan granularitas, analisis spasio-temporal, dampak, dan evaluasi peramalan agar informasi kebencanaan sistematis, transparan, serta dapat ditelusuri.</p><span class="font-numeric text-mono-sm text-disaster-amber whitespace-nowrap">KONSISTENSI - KETERTELUSURAN - TRANSPARANSI</span></section>
+        <footer class="flex items-center border-t border-dark-outline/70 pt-3 mt-3 shrink-0"><span class="font-numeric text-mono-sm text-dark-on-surface-variant">Sumber: Laporan Penelitian BencanaLens Indonesia (2026), BAB I - Pendahuluan.</span></footer>
       </section>
 
       <!-- ================= SCENE 04 — METODE ================= -->
@@ -641,6 +750,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </button>
       </section>
 
+      <!-- Slide 08–40 dibuat dari data terstruktur di app.js agar konsisten, responsif, dan mudah diaudit. -->
+      <div id="research-slides-host"></div>
+
       <!-- ================= AGENDA OVERLAY ================= -->
       <div id="agenda-overlay" class="absolute inset-0 z-[70] bg-deep-ocean-black/95 opacity-0 pointer-events-none flex flex-col px-20 py-14">
         <div class="flex items-end justify-between border-b border-dark-outline/80 pb-5">
@@ -650,7 +762,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <span class="font-numeric text-mono-sm text-dark-on-surface-variant">Tekan O atau Esc untuk menutup</span>
         </div>
-        <div id="agenda-grid" class="grid grid-cols-4 gap-5 mt-8 flex-1 content-start"></div>
+        <div id="agenda-grid" class="grid grid-cols-4 gap-5 mt-8 flex-1 content-start overflow-y-auto min-h-0"></div>
       </div>
 
       <!-- ================= DISCREET HUD ================= -->
@@ -689,6 +801,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
   </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=20261208-5"></script>
+<link rel="stylesheet" href="intro-slides.css">
+<script src="intro-slides.js"></script>
 </body>
 </html>
