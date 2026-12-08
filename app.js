@@ -799,7 +799,16 @@
       h.classList.remove('compact');
       if (h.scrollHeight > h.clientHeight + 2) h.classList.add('compact');
     });
-  }
+    // Pastikan compact bekerja saat window resize / fullscreen change
+    var rr = resizeRedraw;
+    window.addEventListener('resize', function () {
+      setTimeout(function () {
+        rr();
+      }, 100);
+    });
+    window.addEventListener('fullscreenchange', function () {
+      setTimeout(function () { rr(); }, 100);
+    });
   var RESEARCH_QA = [
     '<b>Mengapa Regresi Linear Tren?</b> MAE walk-forward terendah (1.012,85 vs Naive 1.038,56) — keunggulan terbatas dan dinyatakan apa adanya.',
     '<b>Mengapa 2026 tidak masuk model?</b> Snapshot parsial 1 Jan–12 Nov 2026 dengan 12 kelompok kandidat duplikasi; belum final dan tidak dipakai melatih atau mengevaluasi model.',
@@ -846,7 +855,10 @@
     var fitHost = document.querySelector('#scene-research-' + s.n + ' .research-body');
     if (fitHost) {
       fitHost.classList.remove('compact');
-      if (fitHost.scrollHeight > fitHost.clientHeight + 2) fitHost.classList.add('compact');
+      // Tambahan safety: pastikan height terukur setelah grafik render selesai
+      setTimeout(function () {
+        if (fitHost && fitHost.scrollHeight > fitHost.clientHeight + 2) fitHost.classList.add('compact');
+      }, 200);
     }
     if (s.type === 'temporal' || s.type === 'timeseries') lineChart($('#research-chart-' + s.type), { labels: ANNUAL.map(function (x) { return x.y; }), series: [{ name: 'Seluruh jenis', color: '#ECA653', data: ANNUAL.map(function (x) { return x.total; }), fill: true, dots: true }, { name: 'Hidrometeorologi', color: '#16B8AA', data: ANNUAL.map(function (x) { return x.hydro; }), dots: true }], max: 6000 });
     if (s.type === 'categories') hbarChart($('#research-chart-categories'), CATEGORIES.map(function (x) { return { label: x.name, v: x.v, color: x.hydro ? '#16B8AA' : '#5B8FB9', extra: fmt(x.p, 2) + '%' }; }), { padL: 210 });
