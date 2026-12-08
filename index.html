@@ -132,7 +132,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .list-reveal > * { opacity: 0; }
     svg text { user-select: none; }
     .research-slide .slide-header { border-bottom: 1px solid rgba(49,74,90,.8); padding-bottom: 18px; }
-    .research-slide .card { border: 1px solid #314A5A; background: rgba(16,43,58,.78); border-radius: 12px; padding: 27px; }
+    .research-slide .card { border: 1px solid #314A5A; background: rgba(16,43,58,.78); border-radius: 12px; padding: 21px; }
     .research-slide .eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 15px; color: #16B8AA; letter-spacing: .16em; text-transform: uppercase; }
     .research-slide .slide-title { font-family: "Syne", sans-serif; font-size: 56px; line-height: 1.05; color: #F2F4EF; margin-top: 10px; letter-spacing: -.03em; }
     .research-slide .slide-subtitle { font-size: 19px; color: #94A3B8; margin-top: 9px; }
@@ -146,10 +146,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .research-slide .source-note { color: #94A3B8; font-size: 13px; font-family: "IBM Plex Mono", monospace; border-top: 1px solid rgba(49,74,90,.7); padding-top: 13px; margin-top: 18px; }
     .research-slide:before { content: ""; position: absolute; inset: 128px 64px 70px auto; width: 280px; opacity: .32; pointer-events: none; background-image: linear-gradient(rgba(22,184,170,.17) 1px, transparent 1px), linear-gradient(90deg, rgba(22,184,170,.17) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: linear-gradient(to left, black, transparent); mask-image: linear-gradient(to left, black, transparent); }
     .research-ribbon { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 22px; position: relative; z-index: 1; }
-    .research-ribbon > div { border-left: 2px solid #16B8AA; background: rgba(8,21,29,.47); padding: 12px 16px; min-height: 76px; }
+    .research-ribbon > div { border-left: 2px solid #16B8AA; background: rgba(8,21,29,.47); padding: 12px 16px; min-height: 60px; }
     .research-ribbon > div:nth-child(2) { border-color: #69D9D1; }
     .research-ribbon > div:nth-child(3) { border-color: #ECA653; }
     .research-ribbon strong { display: block; color: #D6DDD9; font-size: 14px; font-weight: 600; line-height: 1.35; margin-top: 4px; }
+    /* Isi riset mengisi tinggi slide: grafik dapat menyusut/memanjang tanpa memicu overflow */
+    .research-slide .research-body { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+    .research-slide .research-body > .research-ribbon { margin-top: auto; }
+    .research-slide .research-body > .theory-callout { margin-top: 0; }
+    .research-slide .grow-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+    .research-slide .grow-row { flex: 1 1 0; min-height: 0; }
+    .research-slide .grow-row > .grow-card { display: flex; flex-direction: column; min-height: 0; }
+    .research-slide .research-chart { position: relative; flex: 1 1 0; min-height: 128px; }
+    /* Mode padat otomatis bila isi sedikit melebihi tinggi slide */
+    .research-slide .research-body.compact { gap: 10px; }
+    .research-slide .research-body.compact .card { padding: 20px 22px; }
+    .research-slide .research-body.compact .body-copy { font-size: 18px; }
+    .research-slide .research-body.compact .bullet-list { gap: 9px; }
+    .research-slide .research-body.compact .bullet-list li { font-size: 17px; }
+    .research-slide .research-body.compact pre { font-size: 13px; line-height: 1.45; }
+    .research-slide .research-body.compact .research-ribbon > div { min-height: 62px; padding: 9px 13px; }
+    .research-slide .research-body.compact .theory-callout { padding: 10px 15px; }
+    .research-slide .research-body.compact .theory-callout p { font-size: 14px; }
+    .research-slide .research-interactive { border: 1px solid rgba(22,184,170,.35); background: rgba(8,21,29,.5); border-radius: 10px; padding: 12px 16px; }
+    .research-slide .seg-bar { display: flex; height: 36px; border-radius: 8px; overflow: hidden; margin-top: 10px; border: 1px solid #314A5A; }
+    .research-slide .seg { border: 0; cursor: pointer; font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; color: #08151D; transition: filter .2s ease, opacity .2s ease; }
+    .research-slide .seg:hover, .research-slide .seg.active { filter: brightness(1.2); }
+    .research-slide .seg + .seg { border-left: 1px solid rgba(8,21,29,.35); }
+    .research-slide .chip-btn { font-family: "IBM Plex Mono", monospace; font-size: 13px; border: 1px solid #314A5A; background: rgba(8,21,29,.55); border-radius: 999px; padding: 7px 13px; color: #D6DDD9; cursor: pointer; transition: border-color .2s ease, color .2s ease, background .2s ease; }
+    .research-slide .chip-btn:hover, .research-slide .chip-btn.active { border-color: #16B8AA; color: #69D9D1; background: rgba(22,184,170,.14); }
+    .research-slide .qa-answer { color: #D6DDD9; font-size: 15px; line-height: 1.55; margin-top: 10px; min-height: 44px; }
+    .research-slide .qa-answer b { color: #69D9D1; }
     .research-slide .flow-node { border: 1px solid #314A5A; background: rgba(16,43,58,.78); padding: 20px; border-radius: 10px; flex: 1; min-width: 0; }
     .research-slide .flow-arrow { color: #16B8AA; font-size: 30px; align-self: center; }
     .research-slide .status-warn { border-color: rgba(236,166,83,.65); background: rgba(236,166,83,.09); }
@@ -172,9 +199,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .heat td, .heat th { padding: 6px 8px; border-radius: 6px; text-align: center; }
     .ref-list p { margin: 0 0 9px; padding-left: 20px; text-indent: -20px; font-size: 12.5px; line-height: 1.38; color: #C7D2CC; }
     .ref-list i { color: #E8EFEA; }
-    .logbar-row { display: grid; grid-template-columns: 240px 1fr 170px; gap: 12px; align-items: center; margin-top: 11px; font-size: 15px; color: #D6DDD9; }
-    .logbar-track { height: 17px; background: #102B3A; border-radius: 4px; overflow: hidden; }
+    .logbar-scale { display: grid; grid-template-columns: 230px 1fr 190px; gap: 12px; margin-top: 12px; }
+    .scale-track { position: relative; height: 14px; }
+    .scale-tick { position: absolute; transform: translateX(-50%); font-family: "IBM Plex Mono", monospace; font-size: 10.5px; color: #94A3B8; letter-spacing: .02em; }
+    .logbar-row { display: grid; grid-template-columns: 230px 1fr 190px; gap: 12px; align-items: center; margin-top: 9px; font-size: 15px; color: #D6DDD9; }
+    .logbar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .logbar-track { height: 17px; background: #102B3A; border-radius: 4px; overflow: hidden; position: relative; }
     .logbar-fill { height: 100%; background: linear-gradient(90deg, #16B8AA, #69D9D1); border-radius: 4px; }
+    .logbar-ticks { position: absolute; inset: 0; pointer-events: none; }
+    .logbar-value { font-family: "IBM Plex Mono", monospace; color: #69D9D1; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .logbar-value i { font-style: normal; color: #94A3B8; font-size: 12px; display: inline-block; min-width: 42px; text-align: left; margin-left: 5px; }
+    .log10-chip { font-family: "IBM Plex Mono", monospace; font-size: 11px; padding: 2px 8px; border: 1px solid rgba(105,217,209,.45); color: #69D9D1; border-radius: 999px; margin-left: 8px; vertical-align: 2px; }
+    .slide-scroll::-webkit-scrollbar { display: none; }
 
     /* --- Kartu Latar Belakang (slide 02) --- */
     .lb-card {
@@ -801,7 +837,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
   </div>
 
-<script src="app.js?v=20261208-5"></script>
+<script src="app.js?v=20261208-9"></script>
 <link rel="stylesheet" href="intro-slides.css">
 <script src="intro-slides.js"></script>
 </body>
