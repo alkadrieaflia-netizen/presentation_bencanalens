@@ -728,10 +728,10 @@
   function researchExtras(s) {
     var t = s.type;
     if (t === 'workflow') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Rincian 16 tahap sesuai BAB III</div><p class="body-copy mt-2" style="font-size:16px;line-height:1.7">1 Identifikasi masalah &amp; literatur → 2 Tujuan &amp; batasan → 3 Pengumpulan data → 4 Pemahaman &amp; ekstraksi → 5 Kualitas &amp; rekonsiliasi → 6 Pembersihan &amp; transformasi → 7 Geospasial &amp; SQL → 8 EDA → 9 Persiapan deret waktu → 10 Pengembangan model → 11 Evaluasi &amp; pemilihan → 12 Refit &amp; proyeksi 2026 → 13 Validasi &amp; ekspor → 14 Implementasi dashboard → 15 Pengujian dashboard → 16 Interpretasi &amp; rekomendasi</p></div>';
-    if (t === 'sources') return '<div class="chip-row"><span class="chip"><b>57</b> berkas sumber</span><span class="chip"><b>16</b> CSV</span><span class="chip"><b>37</b> PDF (termasuk 34 buletin)</span><span class="chip"><b>2</b> GeoJSON</span><span class="chip"><b>1</b> Excel</span><span class="chip"><b>1</b> infografis</span><span class="chip">SHA-256 per berkas</span></div>';
+    if (t === 'sources') return '<div class="chip-row"><span class="chip"><b>57</b> berkas sumber</span><span class="chip"><b>16</b> CSV</span><span class="chip"><b>37</b> PDF (termasuk 34 buletin)</span><span class="chip"><b>2</b> GeoJSON</span><span class="chip"><b>1</b> Excel</span><span class="chip"><b>1</b> infografis</span><span class="chip">SHA-256 per berkas</span></div><div class="research-interactive mt-4"><div class="mini-title">Komposisi 57 berkas · klik segmen</div><div class="seg-bar" id="research-source-mix"><button type="button" class="seg" data-src-mix="PDF" style="width:65%;background:#ECA653">PDF 37</button><button type="button" class="seg" data-src-mix="CSV" style="width:28%;background:#16B8AA">CSV 16</button><button type="button" class="seg" data-src-mix="Lainnya" style="width:7%;background:#5B8FB9">4</button></div><p id="research-source-detail" class="qa-answer">Pilih segmen untuk melihat rincian format sumber.</p></div>';
     if (t === 'technology') return '<div class="flex gap-4 mt-6"><div class="flow-node" style="padding:16px"><div class="mini-title">1 · Sumber</div><p class="body-copy mt-2" style="font-size:16px">BNPB: CSV, PDF, GeoJSON, Excel</p></div><div class="flow-arrow">→</div><div class="flow-node" style="padding:16px"><div class="mini-title">2 · Notebook 01–13</div><p class="body-copy mt-2" style="font-size:16px">Python · Pandas · SQL · Shapely · Colab</p></div><div class="flow-arrow">→</div><div class="flow-node" style="padding:16px"><div class="mini-title">3 · Dataset final</div><p class="body-copy mt-2" style="font-size:16px">CSV + bencanalens.db (SQLite) + manifest</p></div><div class="flow-arrow">→</div><div class="flow-node" style="padding:16px"><div class="mini-title">4 · Dashboard</div><p class="body-copy mt-2" style="font-size:16px">Web interaktif (Vercel)</p></div></div>';
     if (t === 'framework') return '<div class="chip-row"><span class="chip"><b>50.242</b> kejadian historis</span><span class="chip"><b>49.765</b> hidrometeorologi (99,05%)</span><span class="chip"><b>13</b> notebook</span><span class="chip"><b>16</b> observasi tahunan untuk model</span><span class="chip">Bukan sistem peringatan dini</span></div>';
-    if (t === 'design') return '<div class="chip-row"><span class="chip">Bukan bukti kausal</span><span class="chip">Bukan peta risiko</span><span class="chip">Bukan peringatan dini</span><span class="chip">Fakta, interpretasi, dan batas disajikan terpisah</span></div>';
+    if (t === 'design') return '<div class="chip-row"><span class="chip">Bukan bukti kausal</span><span class="chip">Bukan peta risiko</span><span class="chip">Bukan peringatan dini</span><span class="chip">Fakta, interpretasi, dan batas disajikan terpisah</span></div><div class="research-interactive mt-4"><div class="chip-row" style="margin-top:0"><button type="button" class="chip-btn" data-design="d">Deskriptif</button><button type="button" class="chip-btn" data-design="s">Spasial</button><button type="button" class="chip-btn" data-design="p">Prediktif</button></div><p id="research-design-detail" class="qa-answer">Pilih jenis analitik untuk melihat pertanyaan yang dijawabnya.</p></div><div class="research-interactive mt-3"><div class="mini-title">Paradigma</div><div class="chip-row"><span class="chip">Kuantitatif • non-eksperimental</span><span class="chip">Analitik</span><span class="chip">Deskriptif, spasial, prediktif</span><span class="chip">Batas</span><span class="chip">Tidak menguji kausalitas atau risiko</span></div></div>';
     if (t === 'notebook') {
       var art = {
         '01': ['source_inventory.csv', 'data_dictionary.csv', 'all_source_inventory.csv — 57 berkas'],
@@ -772,16 +772,16 @@
       }
       return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Checklist kontrol numerik Notebook 13 — observed vs reference</div><table class="r-table mt-2"><tbody>' + rows + '</tbody></table><p class="muted" style="font-size:13px;margin-top:8px">Ekspor hanya berlanjut bila semua status MATCH; manifest SHA-256 dibuat setelahnya.</p></div>';
     }
-    if (t === 'summary') return '<div class="card mt-6" style="padding:20px 24px"><div class="mini-title">Jelajahi per tahun — klik tahun untuk membaca nilai aktualnya</div><div class="chip-row" id="year-btns">' + ANNUAL.map(function (x) { return '<button type="button" class="chip" data-year-btn="' + x.y + '">' + x.y + '</button>'; }).join('') + '</div><p id="research-year-detail" class="body-copy mt-4" style="font-size:18px">Klik tahun: tampil total kejadian, kejadian hidrometeorologi, dan perubahan terhadap tahun sebelumnya — dihitung langsung dari seri ANNUAL 2010–2025.</p></div>';
+    if (t === 'summary') return '<div class="card mt-6" style="padding:20px 24px"><div class="mini-title">Jelajahi per tahun — klik tahun untuk membaca nilai aktualnya</div><div class="chip-row" id="year-btns">' + ANNUAL.map(function (x) { return '<button type="button" class="chip" data-year-btn="' + x.y + '">' + x.y + '</button>'; }).join('') + '</div><div id="research-chart-summary" style="height:150px;position:relative;margin-top:12px"></div><p id="research-year-detail" class="body-copy mt-3" style="font-size:17px">Klik tahun: tampil total kejadian, kejadian hidrometeorologi, dan perubahan terhadap tahun sebelumnya — dihitung langsung dari seri ANNUAL 2010–2025.</p></div>';
     if (t === 'audit') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Selisih nasional − provinsi terbesar (RECON)</div><div class="chip-row">' + [['2018', '−10'], ['2019', '−8'], ['2023', '−5'], ['2022', '−4'], ['2011', '−3'], ['2014', '−3'], ['2024', '−3']].map(function (x) { return '<span class="chip"><b>' + x[0] + '</b> ' + x[1] + ' kejadian</span>'; }).join('') + '<span class="chip">Total 16 tahun: <b>−46</b> (50.242 vs 50.288)</span></div></div>';
     if (t === 'temporal') return '<div class="chip-row">' + ANNUAL.slice(9).map(function (x, i, arr) { var prev = ANNUAL[9 + i - 1]; var yoy = prev ? ((x.total - prev.total) / prev.total) * 100 : 0; return '<span class="chip"><b>' + x.y + '</b> ' + fmt(x.total) + (prev ? ' · ' + (yoy >= 0 ? '+' : '') + fmt(yoy, 1) + '%' : '') + '</span>'; }).join('') + '</div>';
     if (t === 'categories') return '<div class="card mt-5 flex items-center gap-7" style="padding:20px 24px">' + donutHydro() + '<div><div class="mini-title">Konsentrasi komposisi</div><p class="body-copy mt-2" style="font-size:17px">Banjir + cuaca ekstrem = <b>31.162 kejadian (62,02%)</b>. Tiga kategori non-hidro hanya <b>477 kejadian</b>. Donut menunjukkan hidro vs non-hidro dari total historis.</p></div></div>';
     if (t === 'spatial') return '<div class="chip-row"><button type="button" class="chip" data-prov-scope="a">Rerata 2010–2019</button><button type="button" class="chip" data-prov-scope="b">Rerata 2020–2025</button><button type="button" class="chip" data-prov-scope="c">Hidro 2025</button><span class="muted" style="font-size:13px;align-self:center">Klik untuk mengganti grafik batang di atas.</span></div><div class="card mt-4" style="padding:18px 22px">' + provinceHeatmap() + '</div>';
     if (t === 'impact') return '<div class="chip-row"><span class="chip">2025: <b>1.666</b> meninggal</span><span class="chip"><b>10.955.315</b> terdampak</span><span class="chip"><b>1.154.803</b> pengungsi</span><span class="chip"><b>281.199</b> rumah rusak</span><span class="chip">Kosong ≠ nol · tidak diimputasi</span></div>';
     if (t === 'holdout') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Galat absolut holdout 2025 vs MAE walk-forward</div><table class="r-table mt-2"><thead><tr><th>Model</th><th>Galat absolut holdout 2025</th><th>MAE walk-forward 2016–2024</th></tr></thead><tbody>' + ['Regresi Linear Tren', 'SMA(3)', 'Naive Forecast'].map(function (m) { return '<tr><td>' + m + '</td><td style="font-family:\'IBM Plex Mono\',monospace;color:#69D9D1">' + fmt(METRICS[m].holdout, 2) + '</td><td style="font-family:\'IBM Plex Mono\',monospace">' + fmt(METRICS[m].mae, 2) + '</td></tr>'; }).join('') + '</tbody></table><p class="muted" style="font-size:13px;margin-top:8px">Aktual hidro 2025 = 4.691. Holdout dibaca terpisah dari metrik walk-forward; urutan terbaik pada holdout konsisten dengan pilihan model.</p></div>';
-    if (t === 'integration') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Status integrasi dashboard</div><p class="body-copy mt-2" style="font-size:16.5px;line-height:1.6">Siap untuk integrasi Streamlit setelah pemeriksaan. Uji browser, filter, login dan ekspor tetap terpisah.</p><p class="body-copy mt-2" style="font-size:16.5px;line-height:1.6">Dashboard publik yang ditautkan pada slide demo diakses melalui Vercel dan menampilkan halaman analitik yang sama dengan penanda periode dan status data.</p></div>' + '<div class="chip-row">' + [['Login', 'autentikasi lokal'], ['Overview', 'ringkasan KPI'], ['Historical Analysis', 'tren & matriks'], ['Monthly Trends', '34 edisi kandidat'], ['Spatial Analysis', 'provinsi'], ['Impact Analysis', 'indikator terpisah'], ['Forecasting', '3 model + proyeksi'], ['Actual 2026', 'snapshot sementara'], ['Data Quality', 'audit & konflik']].map(function (x) { return '<span class="chip"><b>' + x[0] + '</b> \u2014 ' + x[1] + '</span>'; }).join('') + '</div>';
+    if (t === 'integration') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Status integrasi dashboard</div><p class="body-copy mt-2" style="font-size:16.5px;line-height:1.6">Siap untuk integrasi Streamlit setelah pemeriksaan. Uji browser, filter, login dan ekspor tetap terpisah.</p><p class="body-copy mt-2" style="font-size:16.5px;line-height:1.6">Dashboard publik yang ditautkan pada slide demo diakses melalui Vercel dan menampilkan halaman analitik yang sama dengan penanda periode dan status data.</p></div>' + '<div class="chip-row">' + [['Login', 'autentikasi lokal'], ['Overview', 'ringkasan KPI'], ['Historical Analysis', 'tren & matriks'], ['Monthly Trends', '34 edisi kandidat'], ['Spatial Analysis', 'provinsi'], ['Impact Analysis', 'indikator terpisah'], ['Forecasting', '3 model + proyeksi'], ['Actual 2026', 'snapshot sementara'], ['Data Quality', 'audit & konflik']].map(function (x) { return '<button type="button" class="chip-btn" data-page="' + x[0] + '"><b>' + x[0] + '</b> \u2014 ' + x[1] + '</button>'; }).join('') + '</div><p id="research-page-detail" class="qa-answer">Klik halaman dashboard untuk melihat isinya.</p>';
     if (t === 'demo') return '';
-    if (t === 'limits') return '';
+    if (t === 'limits') return '<div class="research-interactive mt-5"><div class="chip-row" style="margin-top:0"><button type="button" class="chip-btn" data-qa="0">Mengapa Regresi Linear Tren?</button><button type="button" class="chip-btn" data-qa="1">Mengapa 2026 tidak masuk model?</button><button type="button" class="chip-btn" data-qa="2">Provinsi terbanyak = paling rawan?</button></div><p id="research-qa-detail" class="qa-answer">Pilih pertanyaan untuk membaca jawaban singkat berbasis bukti.</p></div>';
     if (t === 'conclusion') return '<div class="card mt-5" style="padding:18px 22px"><div class="mini-title">Jawaban atas kelima rumusan masalah</div><p style="font-size:15.5px;color:#D6DDD9;line-height:1.65;margin-top:9px"><b style="color:#69D9D1">1 Pola historis</b> — fluktuatif 2010–2025 (1.619–5.402/tahun), terpusat di Jawa pada periode awal lalu menyebar. <b style="color:#69D9D1">2 Dampak</b> — dibaca per indikator; 2025: 1.666 meninggal, 10.955.315 terdampak, 1.154.803 pengungsi. <b style="color:#69D9D1">3 Audit</b> — selisih nasional–provinsi −46 dan kandidat 2026 tidak dihapus otomatis. <b style="color:#69D9D1">4 Model</b> — Regresi Linear Tren, proyeksi 2026 ≈ 5.183 sebagai estimasi titik. <b style="color:#69D9D1">5 Dashboard</b> — memisahkan historis, snapshot sementara, dan proyeksi beserta statusnya.</p></div>';
     return '';
   }
@@ -794,16 +794,76 @@
       section.innerHTML = '<header class="slide-header flex items-end justify-between shrink-0"><div><div class="eyebrow">' + s.n + ' • ' + s.label + '</div><h2 class="slide-title">' + s.title + '</h2><p class="slide-subtitle">' + s.sub + '</p></div><div class="text-right"><div class="font-numeric text-mono-md text-data-teal">' + String(s.n).padStart(2, '0') + ' / ' + SLIDES.length + '</div><div class="font-numeric text-mono-sm text-dark-on-surface-variant mt-2">BENCANALENS INDONESIA</div></div></header><div class="flex-1 min-h-0 research-body">' + renderResearchBody(s) + researchExtras(s) + researchRibbon(s.type) + theoryCallout(s) + '</div><footer class="source-note shrink-0">' + (s.source ? 'Sumber / status: ' + s.source : '') + '</footer>';
       host.appendChild(section);
     });
+    // Pra-padatkan slide yang isinya melebihi tinggi panggung (tanpa scroll tersembunyi)
+    host.querySelectorAll('.research-body').forEach(function (h) {
+      h.classList.remove('compact');
+      if (h.scrollHeight > h.clientHeight + 2) h.classList.add('compact');
+    });
+  }
+  var RESEARCH_QA = [
+    '<b>Mengapa Regresi Linear Tren?</b> MAE walk-forward terendah (1.012,85 vs Naive 1.038,56) — keunggulan terbatas dan dinyatakan apa adanya.',
+    '<b>Mengapa 2026 tidak masuk model?</b> Snapshot parsial 1 Jan–12 Nov 2026 dengan 12 kelompok kandidat duplikasi; belum final dan tidak dipakai melatih atau mengevaluasi model.',
+    '<b>Provinsi terbanyak = paling rawan?</b> Tidak. Tanpa paparan, kerentanan, dan standardisasi, yang terbaca adalah frekuensi tercatat, bukan risiko.'
+  ];
+  var SOURCE_MIX = {
+    PDF: '<b>PDF 37</b> — termasuk 34 edisi buletin bulanan; dokumen pendukung dan pembanding, bukan catatan kejadian individual.',
+    CSV: '<b>CSV 16</b> — tabel kejadian, dampak, agregat wilayah, dan keluaran notebook.',
+    Lainnya: '<b>4 berkas lain</b> — 2 GeoJSON batas wilayah, 1 Excel snapshot 2026, dan 1 infografis.'
+  };
+  var DESIGN_DETAIL = {
+    d: '<b>Deskriptif</b> — menjawab apa yang tercatat: frekuensi tahunan, komposisi jenis, tren, dan indikator dampak.',
+    s: '<b>Spasial</b> — menjawab di mana frekuensi tercatat pada agregasi provinsi; bukan peta risiko.',
+    p: '<b>Prediktif</b> — mengestimasi frekuensi tahunan nasional 2026 dengan tiga model sederhana; bukan peringatan dini.'
+  };
+  var PAGE_DETAIL = {
+    Login: 'autentikasi lokal sebelum masuk dashboard.',
+    Overview: 'ringkasan KPI: kejadian historis, hidrometeorologi, status 2026, dan proyeksi.',
+    'Historical Analysis': 'tren tahunan, matriks provinsi–tahun, serta filter periode dan jenis.',
+    'Monthly Trends': '34 edisi kandidat bulanan dari buletin; kandidat belum tentu data final.',
+    'Spatial Analysis': 'agregasi provinsi: frekuensi tercatat, bukan peta risiko.',
+    'Impact Analysis': 'indikator dampak dibaca terpisah menurut satuan dan cakupan.',
+    Forecasting: 'tiga model sederhana, metrik walk-forward, holdout 2025, dan proyeksi 2026.',
+    'Actual 2026': 'snapshot 1 Jan–12 Nov 2026; baris sumber, bukan kejadian unik final.',
+    'Data Quality': 'audit kelengkapan, rekonsiliasi nasional–provinsi, dan kandidat duplikasi.'
+  };
+  function bindResearchExtras(sec) {
+    if (!sec || sec.dataset.extrasBound) return;
+    sec.dataset.extrasBound = '1';
+    sec.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-src-mix],[data-page],[data-qa],[data-design]') : null;
+      if (!t) return;
+      var detail = null;
+      if (t.hasAttribute('data-src-mix')) { detail = sec.querySelector('#research-source-detail'); if (detail) detail.innerHTML = SOURCE_MIX[t.getAttribute('data-src-mix')] || ''; }
+      else if (t.hasAttribute('data-page')) { detail = sec.querySelector('#research-page-detail'); if (detail) detail.innerHTML = '<b>' + t.getAttribute('data-page') + '</b> — ' + (PAGE_DETAIL[t.getAttribute('data-page')] || ''); }
+      else if (t.hasAttribute('data-qa')) { detail = sec.querySelector('#research-qa-detail'); if (detail) detail.innerHTML = RESEARCH_QA[parseInt(t.getAttribute('data-qa'), 10)] || ''; }
+      else if (t.hasAttribute('data-design')) { detail = sec.querySelector('#research-design-detail'); if (detail) detail.innerHTML = DESIGN_DETAIL[t.getAttribute('data-design')] || ''; }
+      if (t.parentElement) Array.prototype.forEach.call(t.parentElement.children, function (b) { b.classList.toggle('active', b === t); });
+    });
   }
   function activateResearchSlide(s) {
     if (!s) return;
+    // Periksa ulang setelah font/grafik siap; padatkan hanya bila perlu
+    var fitHost = document.querySelector('#scene-research-' + s.n + ' .research-body');
+    if (fitHost) {
+      fitHost.classList.remove('compact');
+      if (fitHost.scrollHeight > fitHost.clientHeight + 2) fitHost.classList.add('compact');
+    }
     if (s.type === 'temporal' || s.type === 'timeseries') lineChart($('#research-chart-' + s.type), { labels: ANNUAL.map(function (x) { return x.y; }), series: [{ name: 'Seluruh jenis', color: '#ECA653', data: ANNUAL.map(function (x) { return x.total; }), fill: true, dots: true }, { name: 'Hidrometeorologi', color: '#16B8AA', data: ANNUAL.map(function (x) { return x.hydro; }), dots: true }], max: 6000 });
     if (s.type === 'categories') hbarChart($('#research-chart-categories'), CATEGORIES.map(function (x) { return { label: x.name, v: x.v, color: x.hydro ? '#16B8AA' : '#5B8FB9', extra: fmt(x.p, 2) + '%' }; }), { padL: 210 });
-    if (s.type === 'spatial') hbarChart($('#research-chart-spatial'), PROV_B.map(function (x) { return { label: x[0], v: x[1], color: '#16B8AA', extra: 'rerata kejadian/tahun, 2020–2025' }; }), { padL: 185, fmt: function (x) { return fmt(x, 2); } });
+    if (s.type === 'spatial') {
+      var chartEl = $('#research-chart-spatial');
+      if (!chartEl) return '';
+      hbarChart(chartEl, PROV_B.map(function (x) { return { label: x[0], v: x[1], color: '#16B8AA', extra: 'rerata kejadian/tahun, 2020–2025' }; }), { padL: 185, fmt: function (x) { return fmt(x, 2); } });
+      // Catatan: frekuensi tercatat ≠ peta risiko
+      var foot = chartEl.closest('.card')?.querySelector('.muted');
+      if (foot) foot.innerHTML += ' <span style="font-size:12px;color:#69D9D1">• frekuensi tercatat bukan ukuran risiko. Wilayah dengan jumlah kasus tinggi bukan selalu berarti berbahaya.</span>';
+    }
     if (s.type === 'impact') { var ic = $('#research-chart-impact'); if (ic) ic.innerHTML = researchLogBars(IMPACT_HIST); }
     if (s.type === 'evaluation' || s.type === 'forecast' || s.type === 'holdout') lineChart($('#research-chart-forecast-' + s.n), { labels: WF_YEARS, series: [{ name: 'Aktual', color: '#ECA653', data: WF_ACTUAL, dots: true, fill: true }, { name: 'Regresi Linear Tren', color: '#16B8AA', data: WF['Regresi Linear Tren'], dots: true, dash: true }], max: 6000 });
     if (s.type === 'audit') deltaChart($('#research-chart-audit'), RECON);
     if (s.type === 'summary') {
+      var summaryChart = $('#research-chart-summary');
+      if (summaryChart) lineChart(summaryChart, { labels: ANNUAL.map(function (x) { return x.y; }), series: [{ name: 'Hidrometeorologi', color: '#16B8AA', data: ANNUAL.map(function (x) { return x.hydro; }), fill: true, dots: true }], max: 6000 });
       var sec26 = document.getElementById('scene-research-' + s.n);
       if (sec26 && !sec26.dataset.yearBound) {
         sec26.dataset.yearBound = '1';
@@ -835,6 +895,7 @@
       }
     }
     if (s.type === 'demo') { var list = $('#colab-link-list'); if (list) list.innerHTML = COLAB_LINKS.map(function (x) { return x.url ? '<a href="' + x.url + '" target="_blank" class="font-numeric text-mono-sm border border-data-teal/50 text-data-teal rounded px-3 py-2">' + x.label + '</a>' : '<span class="font-numeric text-mono-sm border border-dark-outline text-dark-on-surface-variant rounded px-3 py-2">' + x.label + ' · URL belum diisi</span>'; }).join(''); }
+    bindResearchExtras(document.getElementById('scene-research-' + s.n));
   }
 
   /* --- Slide 03: tujuan, manfaat, dan batasan --- */
